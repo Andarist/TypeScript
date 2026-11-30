@@ -47,17 +47,17 @@ const c2 = c1(1);
 >1 : 1
 
 const d1 = new D().m();
->d1 : <T>(a: T) => C
->new D().m() : <T>(a: T) => C
->new D().m : () => <T>(a: T) => C
+>d1 : <T>(a: T) => D
+>new D().m() : <T>(a: T) => D
+>new D().m : () => <T>(a: T) => D
 >new D() : D
 >D : typeof D
->m : () => <T>(a: T) => C
+>m : () => <T>(a: T) => D
 
 const d2 = d1(1);
->d2 : C
->d1(1) : C
->d1 : <T>(a: T) => C
+>d2 : D
+>d1(1) : D
+>d1 : <T>(a: T) => D
 >1 : 1
 
 // Type parameters of a generic class
@@ -92,16 +92,16 @@ const g1s2 = g1s(1);
 >1 : 1
 
 const g1n = g1(null! as Box<number>);
->g1n : <T>(a: T) => string
->g1(null! as Box<number>) : <T>(a: T) => string
+>g1n : <T>(a: T) => number
+>g1(null! as Box<number>) : <T>(a: T) => number
 >g1 : <X>(b: Box<X>) => <T>(a: T) => X
 >null! as Box<number> : Box<number>
 >null! : never
 
 const g1n2 = g1n(1);
->g1n2 : string
->g1n(1) : string
->g1n : <T>(a: T) => string
+>g1n2 : number
+>g1n(1) : number
+>g1n : <T>(a: T) => number
 >1 : 1
 
 // Type parameters of a generic interface and type literal
@@ -197,15 +197,15 @@ const g4s2 = g4s(1);
 >1 : 1
 
 const g4n = g4(1);
->g4n : <T>(a: T) => string
->g4(1) : <T>(a: T) => string
+>g4n : <T>(a: T) => number
+>g4(1) : <T>(a: T) => number
 >g4 : <X>(x: X) => <T>(a: T) => X
 >1 : 1
 
 const g4n2 = g4n(1);
->g4n2 : string
->g4n(1) : string
->g4n : <T>(a: T) => string
+>g4n2 : number
+>g4n(1) : number
+>g4n : <T>(a: T) => number
 >1 : 1
 
 // Two levels of generic functions
@@ -233,27 +233,27 @@ function h5<Y>(y: Y) { return g5(y) }
 >y : Y
 
 const h5s = h5("");
->h5s : <T>(a: T) => X
->h5("") : <T>(a: T) => X
+>h5s : <T>(a: T) => string
+>h5("") : <T>(a: T) => string
 >h5 : <Y>(y: Y) => <T>(a: T) => Y
 >"" : ""
 
 const h5s2 = h5s(1);
->h5s2 : X
->h5s(1) : X
->h5s : <T>(a: T) => X
+>h5s2 : string
+>h5s(1) : string
+>h5s : <T>(a: T) => string
 >1 : 1
 
 const h5n = h5(1);
->h5n : <T>(a: T) => X
->h5(1) : <T>(a: T) => X
+>h5n : <T>(a: T) => number
+>h5(1) : <T>(a: T) => number
 >h5 : <Y>(y: Y) => <T>(a: T) => Y
 >1 : 1
 
 const h5n2 = h5n(1);
->h5n2 : X
->h5n(1) : X
->h5n : <T>(a: T) => X
+>h5n2 : number
+>h5n(1) : number
+>h5n : <T>(a: T) => number
 >1 : 1
 
 // Construct signatures
@@ -276,27 +276,27 @@ function g6<X>(x: X) { return f6(<T>(x: T) => {}, x) }
 >x : X
 
 const g6s = g6("");
->g6s : new <T>(a: T) => X
->g6("") : new <T>(a: T) => X
+>g6s : new <T>(a: T) => string
+>g6("") : new <T>(a: T) => string
 >g6 : <X>(x: X) => new <T>(a: T) => X
 >"" : ""
 
 const g6s2 = new g6s(1);
->g6s2 : X
->new g6s(1) : X
->g6s : new <T>(a: T) => X
+>g6s2 : string
+>new g6s(1) : string
+>g6s : new <T>(a: T) => string
 >1 : 1
 
 const g6n = g6(1);
->g6n : new <T>(a: T) => X
->g6(1) : new <T>(a: T) => X
+>g6n : new <T>(a: T) => number
+>g6(1) : new <T>(a: T) => number
 >g6 : <X>(x: X) => new <T>(a: T) => X
 >1 : 1
 
 const g6n2 = new g6n(1);
->g6n2 : X
->new g6n(1) : X
->g6n : new <T>(a: T) => X
+>g6n2 : number
+>new g6n(1) : number
+>g6n : new <T>(a: T) => number
 >1 : 1
 
 // The receiver's type arguments must not be applied twice

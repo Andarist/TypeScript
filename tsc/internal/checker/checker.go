@@ -936,6 +936,7 @@ type Checker struct {
 	packagesMap                                 map[string]bool
 	activeMappers                               []*TypeMapper
 	activeTypeMappersCaches                     []clearableMap[*Type]
+	singleSignatureTypeArguments                map[*Type][]*Type
 	ambientModulesOnce                          sync.Once
 	ambientModules                              []*ast.Symbol
 	withinUnreachableCode                       bool
@@ -18102,16 +18103,13 @@ func getTupleKey(elementInfos []TupleElementInfo, readonly bool) CacheHashKey {
 }
 
 func getTypeAliasInstantiationKey(typeArguments []*Type, alias *TypeAlias) CacheHashKey {
-	return getTypeInstantiationKey(typeArguments, alias, false)
+	return getTypeInstantiationKey(typeArguments, alias)
 }
 
-func getTypeInstantiationKey(typeArguments []*Type, alias *TypeAlias, singleSignature bool) CacheHashKey {
+func getTypeInstantiationKey(typeArguments []*Type, alias *TypeAlias) CacheHashKey {
 	var b keyBuilder
 	b.writeTypes(typeArguments)
 	b.writeAlias(alias)
-	if singleSignature {
-		b.writeByte('!')
-	}
 	return b.hash()
 }
 
@@ -20046,7 +20044,6 @@ func (c *Checker) getSignatureInstantiation(sig *Signature, typeArguments []*Typ
 			newReturnSignature := c.cloneSignature(returnSignature)
 			newReturnSignature.setTypeParameters(c, inferredTypeParameters)
 			newReturnType := c.getOrCreateTypeFromSignature(newReturnSignature)
-			newReturnType.AsObjectType().mapper = instantiatedSignature.mapper
 			newInstantiatedSignature := c.cloneSignature(instantiatedSignature)
 			newInstantiatedSignature.resolvedReturnType = newReturnType
 			return newInstantiatedSignature
@@ -23057,6 +23054,7 @@ func (c *Checker) couldContainTypeVariablesWorker(t *Type) bool {
 	result := t.flags&TypeFlagsInstantiable != 0 ||
 		t.flags&TypeFlagsObject != 0 && !c.isNonGenericTopLevelType(t) && (objectFlags&ObjectFlagsReference != 0 && (t.AsTypeReference().node != nil || core.Some(c.getTypeArguments(t), c.couldContainTypeVariables)) ||
 			objectFlags&ObjectFlagsAnonymous != 0 && t.symbol != nil && t.symbol.Flags()&(ast.SymbolFlagsFunction|ast.SymbolFlagsMethod|ast.SymbolFlagsClass|ast.SymbolFlagsTypeLiteral|ast.SymbolFlagsObjectLiteral) != 0 && t.symbol.Declarations() != nil && !isModuleWrapperSymbol(t.symbol) ||
+			objectFlags&ObjectFlagsSingleSignatureType != 0 && t.symbol != nil && t.symbol.Declarations() != nil ||
 			objectFlags&(ObjectFlagsMapped|ObjectFlagsReverseMapped|ObjectFlagsObjectRestType|ObjectFlagsInstantiationExpressionType) != 0) ||
 		t.flags&TypeFlagsUnionOrIntersection != 0 && t.flags&TypeFlagsEnumLiteral == 0 && !c.isNonGenericTopLevelType(t) && core.Some(t.Types(), c.couldContainTypeVariables)
 	t.objectFlags |= ObjectFlagsCouldContainTypeVariablesComputed | core.IfElse(result, ObjectFlagsCouldContainTypeVariables, 0)
@@ -23212,6 +23210,9 @@ func (c *Checker) getObjectTypeInstantiation(t *Type, m *TypeMapper, alias *Type
 		}
 		links.setOuterTypeParameters(c, typeParameters)
 	}
+	if target.objectFlags&ObjectFlagsSingleSignatureType != 0 {
+		return c.getSingleSignatureTypeInstantiation(t, target, declaration, typeParameters, m, alias)
+	}
 	if len(typeParameters) == 0 {
 		return t
 	}
@@ -23227,22 +23228,19 @@ func (c *Checker) getObjectTypeInstantiation(t *Type, m *TypeMapper, alias *Type
 		newAlias = c.instantiateTypeAlias(t.alias, m)
 	}
 	data := target.AsObjectType()
-	key := getTypeInstantiationKey(typeArguments, newAlias, t.objectFlags&ObjectFlagsSingleSignatureType != 0)
+	key := getTypeInstantiationKey(typeArguments, newAlias)
 	if data.instantiations == nil {
 		data.instantiations = make(map[CacheHashKey]*Type)
 		// The identity instantiation isn't the declared type itself when the type is declared in a
 		// distributive context, as instantiation maps distributed type parameters back to their
 		// non-distributed form.
 		if !c.isInDistributiveContext(declaration, nil /*symbol*/) {
-			data.instantiations[getTypeInstantiationKey(typeParameters, target.alias, false)] = target
+			data.instantiations[getTypeInstantiationKey(typeParameters, target.alias)] = target
 		}
 	}
 	result := data.instantiations[key]
 	if result == nil {
 		newMapper := newTypeMapper(typeParameters, typeArguments)
-		if target.objectFlags&ObjectFlagsSingleSignatureType != 0 && m != nil {
-			newMapper = c.combineTypeMappers(newMapper, m)
-		}
 		switch {
 		case target.objectFlags&ObjectFlagsReference != 0:
 			result = c.createDeferredTypeReference(t.Target(), t.AsTypeReference().node, newMapper, newAlias)
@@ -23323,6 +23321,73 @@ func (c *Checker) isTypeParameterPossiblyReferenced(tp *Type, node *ast.Node) bo
 		return containsReference(node)
 	}
 	return true
+}
+
+// Returns the composition of the mappers that were applied to the declared signature to produce the given signature.
+func (c *Checker) getSignatureMapper(sig *Signature) *TypeMapper {
+	if sig.target == nil {
+		return nil
+	}
+	targetMapper := c.getSignatureMapper(sig.target)
+	if sig.mapper == nil {
+		return targetMapper
+	}
+	return c.combineTypeMappers(targetMapper, sig.mapper)
+}
+
+// The signature of a single signature type is already instantiated. Its type arguments are the types that
+// the signature's own chain of mappers produced for the type parameters that are in scope in its declaration.
+func (c *Checker) getSingleSignatureTypeArguments(target *Type, outerTypeParameters []*Type) []*Type {
+	if args, ok := c.singleSignatureTypeArguments[target]; ok {
+		return args
+	}
+	sig := c.resolveStructuredTypeMembers(target).extra.signatures[0]
+	m := c.getSignatureMapper(sig)
+	for sig.target != nil {
+		sig = sig.target
+	}
+	typeParameters := core.Concatenate(outerTypeParameters, sig.TypeParameters())
+	args := typeParameters
+	if m != nil {
+		args = c.instantiateTypes(typeParameters, m)
+	}
+	if c.singleSignatureTypeArguments == nil {
+		c.singleSignatureTypeArguments = make(map[*Type][]*Type)
+	}
+	c.singleSignatureTypeArguments[target] = args
+	return args
+}
+
+func (c *Checker) getSingleSignatureTypeInstantiation(t *Type, target *Type, declaration *ast.Node, outerTypeParameters []*Type, m *TypeMapper, alias *TypeAlias) *Type {
+	outerTypeArguments := c.getSingleSignatureTypeArguments(target, outerTypeParameters)
+	if len(outerTypeArguments) == 0 {
+		return t
+	}
+	// Instantiations apply their mappers on top of the already instantiated signature of the target.
+	newMapper := m
+	if t != target {
+		newMapper = c.combineTypeMappers(t.Mapper(), m)
+	}
+	typeArguments := c.instantiateTypes(outerTypeArguments, newMapper)
+	newAlias := alias
+	if newAlias == nil {
+		newAlias = c.instantiateTypeAlias(t.alias, m)
+	}
+	data := target.AsObjectType()
+	key := getTypeInstantiationKey(typeArguments, newAlias)
+	if data.instantiations == nil {
+		data.instantiations = make(map[CacheHashKey]*Type)
+		if !c.isInDistributiveContext(declaration, nil /*symbol*/) {
+			data.instantiations[getTypeInstantiationKey(outerTypeArguments, target.alias)] = target
+		}
+	}
+	result := data.instantiations[key]
+	if result == nil {
+		result = c.instantiateAnonymousType(target, newMapper, newAlias)
+		data.instantiations[key] = result
+		result.objectFlags |= ObjectFlagsCouldContainTypeVariablesComputed | core.IfElse(core.Some(typeArguments, c.couldContainTypeVariables), ObjectFlagsCouldContainTypeVariables, 0)
+	}
+	return result
 }
 
 func (c *Checker) instantiateAnonymousType(t *Type, m *TypeMapper, alias *TypeAlias) *Type {
@@ -23459,7 +23524,7 @@ func (c *Checker) getMappedTypeConstituentInstantiation(t *Type, typeParameters 
 		return c.instantiateAnonymousType(t, mapper, nil)
 	}
 	alias := c.instantiateTypeAlias(t.alias, mapper)
-	key := getTypeInstantiationKey(core.Map(typeParameters, mapper.Map), alias, false /*singleSignature*/)
+	key := getTypeInstantiationKey(core.Map(typeParameters, mapper.Map), alias)
 	data := t.AsObjectType()
 	result := data.instantiations[key]
 	if result == nil {
