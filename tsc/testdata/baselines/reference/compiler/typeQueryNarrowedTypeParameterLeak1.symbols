@@ -1,0 +1,148 @@
+//// [tests/cases/compiler/typeQueryNarrowedTypeParameterLeak1.ts] ////
+
+=== typeQueryNarrowedTypeParameterLeak1.ts ===
+// Outer variables can be narrowed within the type parameter's scope to types that reference it
+
+declare let g: unknown;
+>g : Symbol(g, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 2, 11))
+
+const f1 = <X,>(isG: (v: unknown) => v is <A>(x: X) => X) => isG(g) ? (null! as typeof g<string>) : undefined;
+>f1 : Symbol(f1, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 4, 5))
+>X : Symbol(X, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 4, 12))
+>isG : Symbol(isG, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 4, 16))
+>v : Symbol(v, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 4, 22))
+>v : Symbol(v, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 4, 22))
+>A : Symbol(A, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 4, 43))
+>x : Symbol(x, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 4, 46))
+>X : Symbol(X, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 4, 12))
+>X : Symbol(X, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 4, 12))
+>isG : Symbol(isG, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 4, 16))
+>g : Symbol(g, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 2, 11))
+>g : Symbol(g, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 2, 11))
+>undefined : Symbol(undefined)
+
+f1<number>((v): v is <A>(x: number) => number => true)!(1);
+>f1 : Symbol(f1, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 4, 5))
+>v : Symbol(v, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 5, 12))
+>v : Symbol(v, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 5, 12))
+>A : Symbol(A, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 5, 22))
+>x : Symbol(x, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 5, 25))
+
+const f2 = <X,>(isG: (v: unknown) => v is (x: X) => X) => isG(g) ? (null! as { p: typeof g }) : undefined;
+>f2 : Symbol(f2, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 7, 5))
+>X : Symbol(X, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 7, 12))
+>isG : Symbol(isG, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 7, 16))
+>v : Symbol(v, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 7, 22))
+>v : Symbol(v, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 7, 22))
+>x : Symbol(x, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 7, 43))
+>X : Symbol(X, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 7, 12))
+>X : Symbol(X, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 7, 12))
+>isG : Symbol(isG, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 7, 16))
+>g : Symbol(g, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 2, 11))
+>p : Symbol(p, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 7, 78))
+>g : Symbol(g, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 2, 11))
+>undefined : Symbol(undefined)
+
+f2<number>((v): v is (x: number) => number => true)!.p(1);
+>f2<number>((v): v is (x: number) => number => true)!.p : Symbol(p, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 7, 78))
+>f2 : Symbol(f2, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 7, 5))
+>v : Symbol(v, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 8, 12))
+>v : Symbol(v, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 8, 12))
+>x : Symbol(x, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 8, 22))
+>p : Symbol(p, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 7, 78))
+
+declare let box: unknown;
+>box : Symbol(box, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 10, 11))
+
+declare function hasG<T>(b: unknown, x: T): b is { g: <A>(x: T) => T };
+>hasG : Symbol(hasG, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 10, 25))
+>T : Symbol(T, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 11, 22))
+>b : Symbol(b, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 11, 25))
+>x : Symbol(x, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 11, 36))
+>T : Symbol(T, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 11, 22))
+>b : Symbol(b, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 11, 25))
+>g : Symbol(g, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 11, 50))
+>A : Symbol(A, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 11, 55))
+>x : Symbol(x, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 11, 58))
+>T : Symbol(T, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 11, 22))
+>T : Symbol(T, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 11, 22))
+
+const f3 = <X,>(x: X) => hasG(box, x) ? (null! as typeof box.g<string>) : undefined;
+>f3 : Symbol(f3, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 12, 5))
+>X : Symbol(X, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 12, 12))
+>x : Symbol(x, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 12, 16))
+>X : Symbol(X, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 12, 12))
+>hasG : Symbol(hasG, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 10, 25))
+>box : Symbol(box, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 10, 11))
+>x : Symbol(x, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 12, 16))
+>box.g : Symbol(g, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 11, 50))
+>box : Symbol(box, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 10, 11))
+>g : Symbol(g, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 11, 50))
+>undefined : Symbol(undefined)
+
+const n: number = f3(1)!(1);
+>n : Symbol(n, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 13, 5))
+>f3 : Symbol(f3, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 12, 5))
+
+let auto;
+>auto : Symbol(auto, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 15, 3))
+
+const f4 = <X,>(h: <A>(x: X) => X) => (auto = h, null! as typeof auto<string>);
+>f4 : Symbol(f4, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 16, 5))
+>X : Symbol(X, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 16, 12))
+>h : Symbol(h, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 16, 16))
+>A : Symbol(A, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 16, 20))
+>x : Symbol(x, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 16, 23))
+>X : Symbol(X, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 16, 12))
+>X : Symbol(X, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 16, 12))
+>auto : Symbol(auto, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 15, 3))
+>h : Symbol(h, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 16, 16))
+>auto : Symbol(auto, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 15, 3))
+
+f4<number>((y: number) => 1)(1);
+>f4 : Symbol(f4, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 16, 5))
+>y : Symbol(y, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 17, 12))
+
+const f5 = <X,>(assertG: (v: unknown) => asserts v is <A>(x: X) => X) => (assertG(g), null! as typeof g<string>);
+>f5 : Symbol(f5, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 19, 5))
+>X : Symbol(X, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 19, 12))
+>assertG : Symbol(assertG, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 19, 16))
+>v : Symbol(v, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 19, 26))
+>v : Symbol(v, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 19, 26))
+>A : Symbol(A, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 19, 55))
+>x : Symbol(x, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 19, 58))
+>X : Symbol(X, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 19, 12))
+>X : Symbol(X, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 19, 12))
+>assertG : Symbol(assertG, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 19, 16))
+>g : Symbol(g, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 2, 11))
+>g : Symbol(g, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 2, 11))
+
+f5<number>((v) => {})(1);
+>f5 : Symbol(f5, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 19, 5))
+>v : Symbol(v, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 20, 12))
+
+declare const c: unknown;
+>c : Symbol(c, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 22, 13))
+
+const f6 = <X,>(isG: (v: unknown) => v is <A>(x: X) => X) => isG(c) ? () => null! as typeof c<string> : undefined;
+>f6 : Symbol(f6, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 23, 5))
+>X : Symbol(X, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 23, 12))
+>isG : Symbol(isG, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 23, 16))
+>v : Symbol(v, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 23, 22))
+>v : Symbol(v, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 23, 22))
+>A : Symbol(A, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 23, 43))
+>x : Symbol(x, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 23, 46))
+>X : Symbol(X, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 23, 12))
+>X : Symbol(X, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 23, 12))
+>isG : Symbol(isG, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 23, 16))
+>c : Symbol(c, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 22, 13))
+>c : Symbol(c, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 22, 13))
+>undefined : Symbol(undefined)
+
+f6<number>((v): v is <A>(x: number) => number => true)!()(1);
+>f6 : Symbol(f6, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 23, 5))
+>v : Symbol(v, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 24, 12))
+>v : Symbol(v, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 24, 12))
+>A : Symbol(A, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 24, 22))
+>x : Symbol(x, Decl(typeQueryNarrowedTypeParameterLeak1.ts, 24, 25))
+
