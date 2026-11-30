@@ -23288,7 +23288,7 @@ func (c *Checker) isTypeParameterPossiblyReferenced(tp *Type, node *ast.Node) bo
 		case tp.AsTypeParameter().isThisType:
 			tpScope = tpDeclaration // Type parameter is the this type, and its declaration is the class declaration.
 		default:
-			return true // Type parameter's declaration was unrecognized, e.g. comes from JSDoc annotation.
+			return true
 		}
 		return core.Some(firstIdentifierSymbol.Declarations(), func(d *ast.Node) bool { return isNodeDescendantOf(d, tpScope) }) ||
 			core.Some(typeArguments, containsReference)
