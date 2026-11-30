@@ -23305,8 +23305,8 @@ func (c *Checker) isTypeParameterPossiblyReferenced(tp *Type, node *ast.Node) bo
 		case ast.KindTypeQuery:
 			return entityNameContainsReference(node.AsTypeQueryNode().ExprName, node.TypeArguments())
 		case ast.KindExpressionWithTypeArguments:
-			// An instantiation expression like g<string> or a class heritage clause like extends Base. Their
-			// types are derived from the type of the expression, so they can reference tp without naming it.
+			// An instantiation expression like g<string> or a class heritage clause like extends Base.
+			// Their types are derived from the type of the expression, so they can reference tp without naming it.
 			expression := node.Expression()
 			if !ast.IsEntityNameExpression(expression) {
 				return true
