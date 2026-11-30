@@ -138,3 +138,149 @@ export const output7 = test7<number>({ g: (y: number) => 1 });
 output7(1);
 >output7 : Symbol(output7, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 31, 12))
 
+export const test8 = <X,>(g: <A>(x: X) => X) => (g)<string>;
+>test8 : Symbol(test8, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 34, 12))
+>X : Symbol(X, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 34, 22))
+>g : Symbol(g, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 34, 26))
+>A : Symbol(A, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 34, 30))
+>x : Symbol(x, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 34, 33))
+>X : Symbol(X, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 34, 22))
+>X : Symbol(X, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 34, 22))
+>g : Symbol(g, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 34, 26))
+
+export const output8 = test8<number>((y: number) => 1);
+>output8 : Symbol(output8, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 35, 12))
+>test8 : Symbol(test8, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 34, 12))
+>y : Symbol(y, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 35, 38))
+
+output8(1);
+>output8 : Symbol(output8, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 35, 12))
+
+export const test9 = <X,>(o: { g: <A>(x: X) => X }) => o["g"]<string>;
+>test9 : Symbol(test9, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 38, 12))
+>X : Symbol(X, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 38, 22))
+>o : Symbol(o, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 38, 26))
+>g : Symbol(g, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 38, 30))
+>A : Symbol(A, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 38, 35))
+>x : Symbol(x, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 38, 38))
+>X : Symbol(X, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 38, 22))
+>X : Symbol(X, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 38, 22))
+>o : Symbol(o, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 38, 26))
+>"g" : Symbol(g, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 38, 30))
+
+export const output9 = test9<number>({ g: (y: number) => 1 });
+>output9 : Symbol(output9, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 39, 12))
+>test9 : Symbol(test9, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 38, 12))
+>g : Symbol(g, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 39, 38))
+>y : Symbol(y, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 39, 43))
+
+output9(1);
+>output9 : Symbol(output9, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 39, 12))
+
+export const test10 = <X,>(g: <A>(x: X) => X) => () => g<string>;
+>test10 : Symbol(test10, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 42, 12))
+>X : Symbol(X, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 42, 23))
+>g : Symbol(g, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 42, 27))
+>A : Symbol(A, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 42, 31))
+>x : Symbol(x, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 42, 34))
+>X : Symbol(X, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 42, 23))
+>X : Symbol(X, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 42, 23))
+>g : Symbol(g, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 42, 27))
+
+export const output10 = test10<number>((y: number) => 1);
+>output10 : Symbol(output10, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 43, 12))
+>test10 : Symbol(test10, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 42, 12))
+>y : Symbol(y, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 43, 40))
+
+output10()(1);
+>output10 : Symbol(output10, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 43, 12))
+
+declare function outer<A>(x: A): A;
+>outer : Symbol(outer, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 44, 14))
+>A : Symbol(A, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 46, 23))
+>x : Symbol(x, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 46, 26))
+>A : Symbol(A, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 46, 23))
+>A : Symbol(A, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 46, 23))
+
+export const test11 = <X,>(x: X) => outer<X>;
+>test11 : Symbol(test11, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 47, 12))
+>X : Symbol(X, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 47, 23))
+>x : Symbol(x, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 47, 27))
+>X : Symbol(X, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 47, 23))
+>outer : Symbol(outer, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 44, 14))
+>X : Symbol(X, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 47, 23))
+
+export const output11 = test11<number>(1);
+>output11 : Symbol(output11, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 48, 12))
+>test11 : Symbol(test11, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 47, 12))
+
+output11(1);
+>output11 : Symbol(output11, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 48, 12))
+
+class K<T> {
+>K : Symbol(K, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 49, 12))
+>T : Symbol(T, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 51, 8))
+
+  g!: <A>(x: T) => T;
+>g : Symbol(K.g, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 51, 12))
+>A : Symbol(A, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 52, 7))
+>x : Symbol(x, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 52, 10))
+>T : Symbol(T, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 51, 8))
+>T : Symbol(T, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 51, 8))
+
+  n = () => this.g<string>;
+>n : Symbol(K.n, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 52, 21))
+>this.g : Symbol(K.g, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 51, 12))
+>this : Symbol(K, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 49, 12))
+>g : Symbol(K.g, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 51, 12))
+
+  m(x = this.g<string>): void {}
+>m : Symbol(K.m, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 53, 27))
+>x : Symbol(x, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 54, 4))
+>this.g : Symbol(K.g, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 51, 12))
+>this : Symbol(K, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 49, 12))
+>g : Symbol(K.g, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 51, 12))
+}
+declare const k: K<number>;
+>k : Symbol(k, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 56, 13))
+>K : Symbol(K, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 49, 12))
+
+k.n()(1);
+>k.n : Symbol(K.n, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 52, 21))
+>k : Symbol(k, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 56, 13))
+>n : Symbol(K.n, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 52, 21))
+
+k.m((y: number) => 1);
+>k.m : Symbol(K.m, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 53, 27))
+>k : Symbol(k, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 56, 13))
+>m : Symbol(K.m, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 53, 27))
+>y : Symbol(y, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 58, 5))
+
+export const test12 = <T,>(Base: new () => { v: T }) => ({ m(x = new (class extends Base {})()): void {} });
+>test12 : Symbol(test12, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 60, 12))
+>T : Symbol(T, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 60, 23))
+>Base : Symbol(Base, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 60, 27))
+>v : Symbol(v, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 60, 44))
+>T : Symbol(T, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 60, 23))
+>m : Symbol(m, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 60, 58))
+>x : Symbol(x, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 60, 61))
+>Base : Symbol(Base, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 60, 27))
+
+export const output12 = test12<number>(class { v = 1 }).m;
+>output12 : Symbol(output12, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 61, 12))
+>test12<number>(class { v = 1 }).m : Symbol(m, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 60, 58))
+>test12 : Symbol(test12, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 60, 12))
+>v : Symbol((Anonymous class).v, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 61, 46))
+>m : Symbol(m, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 60, 58))
+
+declare const p: NonNullable<Parameters<typeof output12>[0]>;
+>p : Symbol(p, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 62, 13))
+>NonNullable : Symbol(NonNullable, Decl(lib.es5.d.ts, --, --))
+>Parameters : Symbol(Parameters, Decl(lib.es5.d.ts, --, --))
+>output12 : Symbol(output12, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 61, 12))
+
+p.v;
+>p.v : Symbol(v, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 60, 44))
+>p : Symbol(p, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 62, 13))
+>v : Symbol(v, Decl(instantiationExpressionNoTypeParameterLeak1.ts, 60, 44))
+

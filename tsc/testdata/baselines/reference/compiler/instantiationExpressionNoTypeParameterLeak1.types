@@ -157,3 +157,172 @@ output7(1);
 >output7 : (x: number) => number
 >1 : 1
 
+export const test8 = <X,>(g: <A>(x: X) => X) => (g)<string>;
+>test8 : <X>(g: <A>(x: X) => X) => (x: X) => X
+><X,>(g: <A>(x: X) => X) => (g)<string> : <X>(g: <A>(x: X) => X) => (x: X) => X
+>g : <A>(x: X) => X
+>x : X
+>(g)<string> : (x: X) => X
+>(g) : <A>(x: X) => X
+>g : <A>(x: X) => X
+
+export const output8 = test8<number>((y: number) => 1);
+>output8 : (x: number) => number
+>test8<number>((y: number) => 1) : (x: number) => number
+>test8 : <X>(g: <A>(x: X) => X) => (x: X) => X
+>(y: number) => 1 : (y: number) => number
+>y : number
+>1 : 1
+
+output8(1);
+>output8(1) : number
+>output8 : (x: number) => number
+>1 : 1
+
+export const test9 = <X,>(o: { g: <A>(x: X) => X }) => o["g"]<string>;
+>test9 : <X>(o: { g: <A>(x: X) => X; }) => (x: X) => X
+><X,>(o: { g: <A>(x: X) => X }) => o["g"]<string> : <X>(o: { g: <A>(x: X) => X; }) => (x: X) => X
+>o : { g: <A>(x: X) => X; }
+>g : <A>(x: X) => X
+>x : X
+>o["g"]<string> : (x: X) => X
+>o["g"] : <A>(x: X) => X
+>o : { g: <A>(x: X) => X; }
+>"g" : "g"
+
+export const output9 = test9<number>({ g: (y: number) => 1 });
+>output9 : (x: number) => number
+>test9<number>({ g: (y: number) => 1 }) : (x: number) => number
+>test9 : <X>(o: { g: <A>(x: X) => X; }) => (x: X) => X
+>{ g: (y: number) => 1 } : { g: (y: number) => number; }
+>g : (y: number) => number
+>(y: number) => 1 : (y: number) => number
+>y : number
+>1 : 1
+
+output9(1);
+>output9(1) : number
+>output9 : (x: number) => number
+>1 : 1
+
+export const test10 = <X,>(g: <A>(x: X) => X) => () => g<string>;
+>test10 : <X>(g: <A>(x: X) => X) => () => (x: X) => X
+><X,>(g: <A>(x: X) => X) => () => g<string> : <X>(g: <A>(x: X) => X) => () => (x: X) => X
+>g : <A>(x: X) => X
+>x : X
+>() => g<string> : () => (x: X) => X
+>g<string> : (x: X) => X
+>g : <A>(x: X) => X
+
+export const output10 = test10<number>((y: number) => 1);
+>output10 : () => (x: number) => number
+>test10<number>((y: number) => 1) : () => (x: number) => number
+>test10 : <X>(g: <A>(x: X) => X) => () => (x: X) => X
+>(y: number) => 1 : (y: number) => number
+>y : number
+>1 : 1
+
+output10()(1);
+>output10()(1) : number
+>output10() : (x: number) => number
+>output10 : () => (x: number) => number
+>1 : 1
+
+declare function outer<A>(x: A): A;
+>outer : <A>(x: A) => A
+>x : A
+
+export const test11 = <X,>(x: X) => outer<X>;
+>test11 : <X>(x: X) => (x: X) => X
+><X,>(x: X) => outer<X> : <X>(x: X) => (x: X) => X
+>x : X
+>outer<X> : (x: X) => X
+>outer : <A>(x: A) => A
+
+export const output11 = test11<number>(1);
+>output11 : (x: number) => number
+>test11<number>(1) : (x: number) => number
+>test11 : <X>(x: X) => (x: X) => X
+>1 : 1
+
+output11(1);
+>output11(1) : number
+>output11 : (x: number) => number
+>1 : 1
+
+class K<T> {
+>K : K<T>
+
+  g!: <A>(x: T) => T;
+>g : <A>(x: T) => T
+>x : T
+
+  n = () => this.g<string>;
+>n : () => (x: T) => T
+>() => this.g<string> : () => (x: T) => T
+>this.g<string> : (x: T) => T
+>this.g : <A>(x: T) => T
+>this : this
+>g : <A>(x: T) => T
+
+  m(x = this.g<string>): void {}
+>m : (x?: (x: T) => T) => void
+>x : (x: T) => T
+>this.g<string> : (x: T) => T
+>this.g : <A>(x: T) => T
+>this : this
+>g : <A>(x: T) => T
+}
+declare const k: K<number>;
+>k : K<number>
+
+k.n()(1);
+>k.n()(1) : number
+>k.n() : (x: number) => number
+>k.n : () => (x: number) => number
+>k : K<number>
+>n : () => (x: number) => number
+>1 : 1
+
+k.m((y: number) => 1);
+>k.m((y: number) => 1) : void
+>k.m : (x?: (x: number) => number) => void
+>k : K<number>
+>m : (x?: (x: number) => number) => void
+>(y: number) => 1 : (y: number) => number
+>y : number
+>1 : 1
+
+export const test12 = <T,>(Base: new () => { v: T }) => ({ m(x = new (class extends Base {})()): void {} });
+>test12 : <T>(Base: new () => { v: T; }) => { m(x?: (Anonymous class)): void; }
+><T,>(Base: new () => { v: T }) => ({ m(x = new (class extends Base {})()): void {} }) : <T>(Base: new () => { v: T; }) => { m(x?: (Anonymous class)): void; }
+>Base : new () => { v: T; }
+>v : T
+>({ m(x = new (class extends Base {})()): void {} }) : { m(x?: (Anonymous class)): void; }
+>{ m(x = new (class extends Base {})()): void {} } : { m(x?: (Anonymous class)): void; }
+>m : (x?: (Anonymous class)) => void
+>x : (Anonymous class)
+>new (class extends Base {})() : (Anonymous class)
+>(class extends Base {}) : typeof (Anonymous class)
+>class extends Base {} : typeof (Anonymous class)
+>Base : { v: T; }
+
+export const output12 = test12<number>(class { v = 1 }).m;
+>output12 : (x?: test12.(Anonymous class)) => void
+>test12<number>(class { v = 1 }).m : (x?: test12.(Anonymous class)) => void
+>test12<number>(class { v = 1 }) : { m(x?: test12.(Anonymous class)): void; }
+>test12 : <T>(Base: new () => { v: T; }) => { m(x?: (Anonymous class)): void; }
+>class { v = 1 } : typeof (Anonymous class)
+>v : number
+>1 : 1
+>m : (x?: test12.(Anonymous class)) => void
+
+declare const p: NonNullable<Parameters<typeof output12>[0]>;
+>p : test12.(Anonymous class)
+>output12 : (x?: test12.(Anonymous class)) => void
+
+p.v;
+>p.v : number
+>p : test12.(Anonymous class)
+>v : number
+
