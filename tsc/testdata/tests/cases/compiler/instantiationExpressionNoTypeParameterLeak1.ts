@@ -65,3 +65,19 @@ export const test12 = <T,>(Base: new () => { v: T }) => ({ m(x = new (class exte
 export const output12 = test12<number>(class { v = 1 }).m;
 declare const p: NonNullable<Parameters<typeof output12>[0]>;
 p.v;
+
+declare let outerG: unknown;
+export const test13 = <X,>(isG: (v: unknown) => v is <A>(x: X) => X) => isG(outerG) ? outerG<string> : undefined;
+test13<number>((v): v is <A>(x: number) => number => true)!(1);
+
+declare let box: unknown;
+declare function hasG<T>(b: unknown, x: T): b is { g: <A>(x: T) => T };
+export const test14 = <X,>(x: X) => hasG(box, x) ? box.g<string> : undefined;
+const n: number = test14(1)!(1);
+
+let auto;
+export const test15 = <X,>(h: <A>(x: X) => X) => (auto = h, auto<string>);
+test15<number>((y: number) => 1)(1);
+
+export const test16 = <X,>(isG: (v: unknown) => v is <A>(x: X) => X) => isG(outerG) ? (null! as typeof outerG<string>) : undefined;
+test16<number>((v): v is <A>(x: number) => number => true)!(1);

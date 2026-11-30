@@ -326,3 +326,117 @@ p.v;
 >p : test12.(Anonymous class)
 >v : number
 
+declare let outerG: unknown;
+>outerG : unknown
+
+export const test13 = <X,>(isG: (v: unknown) => v is <A>(x: X) => X) => isG(outerG) ? outerG<string> : undefined;
+>test13 : <X>(isG: (v: unknown) => v is <A>(x: X) => X) => ((x: X) => X) | undefined
+><X,>(isG: (v: unknown) => v is <A>(x: X) => X) => isG(outerG) ? outerG<string> : undefined : <X>(isG: (v: unknown) => v is <A>(x: X) => X) => ((x: X) => X) | undefined
+>isG : (v: unknown) => v is <A>(x: X) => X
+>v : unknown
+>x : X
+>isG(outerG) ? outerG<string> : undefined : ((x: X) => X) | undefined
+>isG(outerG) : boolean
+>isG : (v: unknown) => v is <A>(x: X) => X
+>outerG : unknown
+>outerG<string> : (x: X) => X
+>outerG : <A>(x: X) => X
+>undefined : undefined
+
+test13<number>((v): v is <A>(x: number) => number => true)!(1);
+>test13<number>((v): v is <A>(x: number) => number => true)!(1) : X
+>test13<number>((v): v is <A>(x: number) => number => true)! : (x: X) => X
+>test13<number>((v): v is <A>(x: number) => number => true) : ((x: X) => X) | undefined
+>test13 : <X>(isG: (v: unknown) => v is <A>(x: X) => X) => ((x: X) => X) | undefined
+>(v): v is <A>(x: number) => number => true : (v: unknown) => v is <A>(x: number) => number
+>v : unknown
+>x : number
+>true : true
+>1 : 1
+
+declare let box: unknown;
+>box : unknown
+
+declare function hasG<T>(b: unknown, x: T): b is { g: <A>(x: T) => T };
+>hasG : <T>(b: unknown, x: T) => b is { g: <A>(x: T) => T; }
+>b : unknown
+>x : T
+>g : <A>(x: T) => T
+>x : T
+
+export const test14 = <X,>(x: X) => hasG(box, x) ? box.g<string> : undefined;
+>test14 : <X>(x: X) => ((x: X) => X) | undefined
+><X,>(x: X) => hasG(box, x) ? box.g<string> : undefined : <X>(x: X) => ((x: X) => X) | undefined
+>x : X
+>hasG(box, x) ? box.g<string> : undefined : ((x: X) => X) | undefined
+>hasG(box, x) : boolean
+>hasG : <T>(b: unknown, x: T) => b is { g: <A>(x: T) => T; }
+>box : unknown
+>x : X
+>box.g<string> : (x: X) => X
+>box.g : <A>(x: X) => X
+>box : { g: <A>(x: X) => X; }
+>g : <A>(x: X) => X
+>undefined : undefined
+
+const n: number = test14(1)!(1);
+>n : number
+>test14(1)!(1) : X
+>test14(1)! : (x: X) => X
+>test14(1) : ((x: X) => X) | undefined
+>test14 : <X>(x: X) => ((x: X) => X) | undefined
+>1 : 1
+>1 : 1
+
+let auto;
+>auto : any
+
+export const test15 = <X,>(h: <A>(x: X) => X) => (auto = h, auto<string>);
+>test15 : <X>(h: <A>(x: X) => X) => (x: X) => X
+><X,>(h: <A>(x: X) => X) => (auto = h, auto<string>) : <X>(h: <A>(x: X) => X) => (x: X) => X
+>h : <A>(x: X) => X
+>x : X
+>(auto = h, auto<string>) : (x: X) => X
+>auto = h, auto<string> : (x: X) => X
+>auto = h : <A>(x: X) => X
+>auto : any
+>h : <A>(x: X) => X
+>auto<string> : (x: X) => X
+>auto : <A>(x: X) => X
+
+test15<number>((y: number) => 1)(1);
+>test15<number>((y: number) => 1)(1) : X
+>test15<number>((y: number) => 1) : (x: X) => X
+>test15 : <X>(h: <A>(x: X) => X) => (x: X) => X
+>(y: number) => 1 : (y: number) => number
+>y : number
+>1 : 1
+>1 : 1
+
+export const test16 = <X,>(isG: (v: unknown) => v is <A>(x: X) => X) => isG(outerG) ? (null! as typeof outerG<string>) : undefined;
+>test16 : <X>(isG: (v: unknown) => v is <A>(x: X) => X) => typeof outerG<string> | undefined
+><X,>(isG: (v: unknown) => v is <A>(x: X) => X) => isG(outerG) ? (null! as typeof outerG<string>) : undefined : <X>(isG: (v: unknown) => v is <A>(x: X) => X) => typeof outerG<string> | undefined
+>isG : (v: unknown) => v is <A>(x: X) => X
+>v : unknown
+>x : X
+>isG(outerG) ? (null! as typeof outerG<string>) : undefined : typeof outerG<string> | undefined
+>isG(outerG) : boolean
+>isG : (v: unknown) => v is <A>(x: X) => X
+>outerG : unknown
+>(null! as typeof outerG<string>) : typeof outerG<string>
+>null! as typeof outerG<string> : typeof outerG<string>
+>null! : never
+>outerG : <A>(x: X) => X
+>undefined : undefined
+
+test16<number>((v): v is <A>(x: number) => number => true)!(1);
+>test16<number>((v): v is <A>(x: number) => number => true)!(1) : X
+>test16<number>((v): v is <A>(x: number) => number => true)! : typeof outerG<string>
+>test16<number>((v): v is <A>(x: number) => number => true) : typeof outerG<string> | undefined
+>test16 : <X>(isG: (v: unknown) => v is <A>(x: X) => X) => typeof outerG<string> | undefined
+>(v): v is <A>(x: number) => number => true : (v: unknown) => v is <A>(x: number) => number
+>v : unknown
+>x : number
+>true : true
+>1 : 1
+
