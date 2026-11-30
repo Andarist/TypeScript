@@ -1,0 +1,135 @@
+//// [tests/cases/compiler/genericCallInferenceSingleSignatureTypeInstantiation2.ts] ////
+
+=== genericCallInferenceSingleSignatureTypeInstantiation2.ts ===
+type Member<T, K> = K extends keyof T ? T[K] : never
+>Member : Member<T, K>
+
+type Traverse<T, P extends unknown[] = []> = { [K in keyof T]: T[K] extends Function ? [K, { path: [...P, K], fn: T[K] }] : Traverse<T[K], [...P, K]> }[keyof T];
+>Traverse : Traverse<T, P>
+>path : [...P, K]
+>fn : T[K]
+
+type Flatten<T> = Traverse<T> extends infer T extends [string, unknown] ? { [K in T[0]]: Extract<T, [K, unknown]>[1] } : never;
+>Flatten : Flatten<T>
+
+type Simplify<T> = { -readonly [K in keyof T]: T[K]; } & {};
+>Simplify : { -readonly [K in keyof T]: T[K]; }
+
+type Result<T extends { data: unknown }> = {
+>Result : { [K in keyof T["data"]]: T["data"][K] extends { path: [infer A, infer B]; } ? Member<(T & { tags: { type: A; name: B; }; })["data"][K], "fn"> : never; }
+>data : unknown
+
+    [K in keyof T['data']]: T['data'][K] extends { path: [infer A, infer B]; } ? (Member<(T & { tags: { type: A; name: B; }; })['data'][K], 'fn'>) : never;
+>path : [A, B]
+>tags : { type: A; name: B; }
+>type : A
+>name : B
+
+} & {}
+declare const Flatten: <T>(o: T) => Flatten<T>
+>Flatten : <T>(o: T) => Flatten<T>
+>o : T
+
+class Base {
+>Base : Base
+
+    tags: unknown
+>tags : unknown
+
+    data: unknown
+>data : unknown
+
+    result!: Result<this>
+>result : { [K in keyof this["data"]]: this["data"][K] extends { path: [infer A, infer B]; } ? Member<(this & { tags: { type: A; name: B; }; })["data"][K], "fn"> : never; }
+
+    $<A extends unknown[], R>(fn: (...args: A) => R) { return null as never as (...args: A) => Simplify<this['tags'] & R> }
+>$ : <A extends unknown[], R>(fn: (...args: A) => R) => (...args: A) => Simplify<this['tags'] & R>
+>fn : (...args: A) => R
+>args : A
+>null as never as (...args: A) => Simplify<this['tags'] & R> : (...args: A) => Simplify<this['tags'] & R>
+>null as never : never
+>args : A
+}
+const { result } = new class extends Base {
+>result : { apple: <T extends string>(color: T) => { type: "fruits"; name: "apple"; color: T; }; cat: <T extends string, A extends number>(color: T, age: A) => { type: "animals"; name: "cat"; color: T; age: A; }; dog: <T extends string, A extends number>(color: T, age: A) => { type: "animals"; name: "dog"; color: T; age: A; }; orange: <T extends string>(color: T) => { type: "fruits"; name: "orange"; color: T; }; }
+>new class extends Base {    data = Flatten({        fruits: {            apple: this.$(<T extends string>(color: T) => ({ color })),            orange: this.$(<T extends string>(color: T) => ({ color })),        },        animals: {            cat: this.$(<T extends string, A extends number>(color: T, age: A) => ({ color, age })),            dog: this.$(<T extends string, A extends number>(color: T, age: A) => ({ color, age })),        }    })} : (Anonymous class)
+>class extends Base {    data = Flatten({        fruits: {            apple: this.$(<T extends string>(color: T) => ({ color })),            orange: this.$(<T extends string>(color: T) => ({ color })),        },        animals: {            cat: this.$(<T extends string, A extends number>(color: T, age: A) => ({ color, age })),            dog: this.$(<T extends string, A extends number>(color: T, age: A) => ({ color, age })),        }    })} : typeof (Anonymous class)
+>Base : Base
+
+    data = Flatten({
+>data : { apple: { path: ["fruits", "apple"]; fn: <T extends string>(color: T) => this["tags"] & { color: T; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never; }; cat: { path: ["animals", "cat"]; fn: <T extends string, A extends number>(color: T, age: A) => this["tags"] & { color: T; age: A; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never; }; dog: { path: ["animals", "dog"]; fn: <T extends string, A extends number>(color: T, age: A) => this["tags"] & { color: T; age: A; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never; }; orange: { path: ["fruits", "orange"]; fn: <T extends string>(color: T) => this["tags"] & { color: T; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never; }; }
+>Flatten({        fruits: {            apple: this.$(<T extends string>(color: T) => ({ color })),            orange: this.$(<T extends string>(color: T) => ({ color })),        },        animals: {            cat: this.$(<T extends string, A extends number>(color: T, age: A) => ({ color, age })),            dog: this.$(<T extends string, A extends number>(color: T, age: A) => ({ color, age })),        }    }) : { apple: { path: ["fruits", "apple"]; fn: <T extends string>(color: T) => this["tags"] & { color: T; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never; }; cat: { path: ["animals", "cat"]; fn: <T extends string, A extends number>(color: T, age: A) => this["tags"] & { color: T; age: A; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never; }; dog: { path: ["animals", "dog"]; fn: <T extends string, A extends number>(color: T, age: A) => this["tags"] & { color: T; age: A; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never; }; orange: { path: ["fruits", "orange"]; fn: <T extends string>(color: T) => this["tags"] & { color: T; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never; }; }
+>Flatten : <T>(o: T) => Flatten<T>
+>{        fruits: {            apple: this.$(<T extends string>(color: T) => ({ color })),            orange: this.$(<T extends string>(color: T) => ({ color })),        },        animals: {            cat: this.$(<T extends string, A extends number>(color: T, age: A) => ({ color, age })),            dog: this.$(<T extends string, A extends number>(color: T, age: A) => ({ color, age })),        }    } : { fruits: { apple: <T extends string>(color: T) => this["tags"] & { color: T; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never; orange: <T extends string>(color: T) => this["tags"] & { color: T; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never; }; animals: { cat: <T extends string, A extends number>(color: T, age: A) => this["tags"] & { color: T; age: A; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never; dog: <T extends string, A extends number>(color: T, age: A) => this["tags"] & { color: T; age: A; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never; }; }
+
+        fruits: {
+>fruits : { apple: <T extends string>(color: T) => this["tags"] & { color: T; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never; orange: <T extends string>(color: T) => this["tags"] & { color: T; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never; }
+>{            apple: this.$(<T extends string>(color: T) => ({ color })),            orange: this.$(<T extends string>(color: T) => ({ color })),        } : { apple: <T extends string>(color: T) => this["tags"] & { color: T; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never; orange: <T extends string>(color: T) => this["tags"] & { color: T; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never; }
+
+            apple: this.$(<T extends string>(color: T) => ({ color })),
+>apple : <T extends string>(color: T) => this["tags"] & { color: T; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never
+>this.$(<T extends string>(color: T) => ({ color })) : <T extends string>(color: T) => this["tags"] & { color: T; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never
+>this.$ : <A extends unknown[], R>(fn: (...args: A) => R) => (...args: A) => this["tags"] & R extends infer T ? { -readonly [K in keyof T]: T[K]; } : never
+>this : this
+>$ : <A extends unknown[], R>(fn: (...args: A) => R) => (...args: A) => this["tags"] & R extends infer T ? { -readonly [K in keyof T]: T[K]; } : never
+><T extends string>(color: T) => ({ color }) : <T extends string>(color: T) => { color: T; }
+>color : T
+>({ color }) : { color: T; }
+>{ color } : { color: T; }
+>color : T
+
+            orange: this.$(<T extends string>(color: T) => ({ color })),
+>orange : <T extends string>(color: T) => this["tags"] & { color: T; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never
+>this.$(<T extends string>(color: T) => ({ color })) : <T extends string>(color: T) => this["tags"] & { color: T; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never
+>this.$ : <A extends unknown[], R>(fn: (...args: A) => R) => (...args: A) => this["tags"] & R extends infer T ? { -readonly [K in keyof T]: T[K]; } : never
+>this : this
+>$ : <A extends unknown[], R>(fn: (...args: A) => R) => (...args: A) => this["tags"] & R extends infer T ? { -readonly [K in keyof T]: T[K]; } : never
+><T extends string>(color: T) => ({ color }) : <T extends string>(color: T) => { color: T; }
+>color : T
+>({ color }) : { color: T; }
+>{ color } : { color: T; }
+>color : T
+
+        },
+        animals: {
+>animals : { cat: <T extends string, A extends number>(color: T, age: A) => this["tags"] & { color: T; age: A; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never; dog: <T extends string, A extends number>(color: T, age: A) => this["tags"] & { color: T; age: A; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never; }
+>{            cat: this.$(<T extends string, A extends number>(color: T, age: A) => ({ color, age })),            dog: this.$(<T extends string, A extends number>(color: T, age: A) => ({ color, age })),        } : { cat: <T extends string, A extends number>(color: T, age: A) => this["tags"] & { color: T; age: A; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never; dog: <T extends string, A extends number>(color: T, age: A) => this["tags"] & { color: T; age: A; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never; }
+
+            cat: this.$(<T extends string, A extends number>(color: T, age: A) => ({ color, age })),
+>cat : <T extends string, A extends number>(color: T, age: A) => this["tags"] & { color: T; age: A; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never
+>this.$(<T extends string, A extends number>(color: T, age: A) => ({ color, age })) : <T extends string, A extends number>(color: T, age: A) => this["tags"] & { color: T; age: A; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never
+>this.$ : <A extends unknown[], R>(fn: (...args: A) => R) => (...args: A) => this["tags"] & R extends infer T ? { -readonly [K in keyof T]: T[K]; } : never
+>this : this
+>$ : <A extends unknown[], R>(fn: (...args: A) => R) => (...args: A) => this["tags"] & R extends infer T ? { -readonly [K in keyof T]: T[K]; } : never
+><T extends string, A extends number>(color: T, age: A) => ({ color, age }) : <T extends string, A extends number>(color: T, age: A) => { color: T; age: A; }
+>color : T
+>age : A
+>({ color, age }) : { color: T; age: A; }
+>{ color, age } : { color: T; age: A; }
+>color : T
+>age : A
+
+            dog: this.$(<T extends string, A extends number>(color: T, age: A) => ({ color, age })),
+>dog : <T extends string, A extends number>(color: T, age: A) => this["tags"] & { color: T; age: A; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never
+>this.$(<T extends string, A extends number>(color: T, age: A) => ({ color, age })) : <T extends string, A extends number>(color: T, age: A) => this["tags"] & { color: T; age: A; } extends infer T_1 ? { -readonly [K in keyof T_1]: T_1[K]; } : never
+>this.$ : <A extends unknown[], R>(fn: (...args: A) => R) => (...args: A) => this["tags"] & R extends infer T ? { -readonly [K in keyof T]: T[K]; } : never
+>this : this
+>$ : <A extends unknown[], R>(fn: (...args: A) => R) => (...args: A) => this["tags"] & R extends infer T ? { -readonly [K in keyof T]: T[K]; } : never
+><T extends string, A extends number>(color: T, age: A) => ({ color, age }) : <T extends string, A extends number>(color: T, age: A) => { color: T; age: A; }
+>color : T
+>age : A
+>({ color, age }) : { color: T; age: A; }
+>{ color, age } : { color: T; age: A; }
+>color : T
+>age : A
+        }
+    })
+}
+const output = result.apple('red')
+>output : { type: "fruits"; name: "apple"; color: "red"; }
+>result.apple('red') : { type: "fruits"; name: "apple"; color: "red"; }
+>result.apple : <T extends string>(color: T) => { type: "fruits"; name: "apple"; color: T; }
+>result : { apple: <T extends string>(color: T) => { type: "fruits"; name: "apple"; color: T; }; cat: <T extends string, A extends number>(color: T, age: A) => { type: "animals"; name: "cat"; color: T; age: A; }; dog: <T extends string, A extends number>(color: T, age: A) => { type: "animals"; name: "dog"; color: T; age: A; }; orange: <T extends string>(color: T) => { type: "fruits"; name: "orange"; color: T; }; }
+>apple : <T extends string>(color: T) => { type: "fruits"; name: "apple"; color: T; }
+>'red' : "red"
+

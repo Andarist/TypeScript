@@ -1,0 +1,183 @@
+//// [tests/cases/compiler/genericCallInferenceSingleSignatureTypeInstantiation2.ts] ////
+
+=== genericCallInferenceSingleSignatureTypeInstantiation2.ts ===
+type Member<T, K> = K extends keyof T ? T[K] : never
+>Member : Symbol(Member, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 0, 0))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 0, 12))
+>K : Symbol(K, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 0, 14))
+>K : Symbol(K, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 0, 14))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 0, 12))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 0, 12))
+>K : Symbol(K, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 0, 14))
+
+type Traverse<T, P extends unknown[] = []> = { [K in keyof T]: T[K] extends Function ? [K, { path: [...P, K], fn: T[K] }] : Traverse<T[K], [...P, K]> }[keyof T];
+>Traverse : Symbol(Traverse, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 0, 52))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 1, 14))
+>P : Symbol(P, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 1, 16))
+>K : Symbol(K, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 1, 48))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 1, 14))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 1, 14))
+>K : Symbol(K, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 1, 48))
+>Function : Symbol(Function, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.esnext.decorators.d.ts, --, --))
+>K : Symbol(K, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 1, 48))
+>path : Symbol(path, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 1, 92))
+>P : Symbol(P, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 1, 16))
+>K : Symbol(K, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 1, 48))
+>fn : Symbol(fn, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 1, 109))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 1, 14))
+>K : Symbol(K, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 1, 48))
+>Traverse : Symbol(Traverse, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 0, 52))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 1, 14))
+>K : Symbol(K, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 1, 48))
+>P : Symbol(P, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 1, 16))
+>K : Symbol(K, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 1, 48))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 1, 14))
+
+type Flatten<T> = Traverse<T> extends infer T extends [string, unknown] ? { [K in T[0]]: Extract<T, [K, unknown]>[1] } : never;
+>Flatten : Symbol(Flatten, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 1, 161), Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 8, 13))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 2, 13))
+>Traverse : Symbol(Traverse, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 0, 52))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 2, 13))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 2, 43))
+>K : Symbol(K, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 2, 77))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 2, 43))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 2, 43))
+>K : Symbol(K, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 2, 77))
+
+type Simplify<T> = { -readonly [K in keyof T]: T[K]; } & {};
+>Simplify : Symbol(Simplify, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 2, 127))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 3, 14))
+>K : Symbol(K, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 3, 32))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 3, 14))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 3, 14))
+>K : Symbol(K, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 3, 32))
+
+type Result<T extends { data: unknown }> = {
+>Result : Symbol(Result, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 3, 60))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 5, 12))
+>data : Symbol(data, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 5, 23))
+
+    [K in keyof T['data']]: T['data'][K] extends { path: [infer A, infer B]; } ? (Member<(T & { tags: { type: A; name: B; }; })['data'][K], 'fn'>) : never;
+>K : Symbol(K, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 6, 5))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 5, 12))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 5, 12))
+>K : Symbol(K, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 6, 5))
+>path : Symbol(path, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 6, 50))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 6, 63))
+>B : Symbol(B, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 6, 72))
+>Member : Symbol(Member, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 0, 0))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 5, 12))
+>tags : Symbol(tags, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 6, 95))
+>type : Symbol(type, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 6, 103))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 6, 63))
+>name : Symbol(name, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 6, 112))
+>B : Symbol(B, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 6, 72))
+>K : Symbol(K, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 6, 5))
+
+} & {}
+declare const Flatten: <T>(o: T) => Flatten<T>
+>Flatten : Symbol(Flatten, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 1, 161), Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 8, 13))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 8, 24))
+>o : Symbol(o, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 8, 27))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 8, 24))
+>Flatten : Symbol(Flatten, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 1, 161), Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 8, 13))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 8, 24))
+
+class Base {
+>Base : Symbol(Base, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 8, 46))
+
+    tags: unknown
+>tags : Symbol(Base.tags, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 9, 12))
+
+    data: unknown
+>data : Symbol(Base.data, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 10, 17))
+
+    result!: Result<this>
+>result : Symbol(Base.result, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 11, 17))
+>Result : Symbol(Result, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 3, 60))
+
+    $<A extends unknown[], R>(fn: (...args: A) => R) { return null as never as (...args: A) => Simplify<this['tags'] & R> }
+>$ : Symbol(Base.$, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 12, 25))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 13, 6))
+>R : Symbol(R, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 13, 26))
+>fn : Symbol(fn, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 13, 30))
+>args : Symbol(args, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 13, 35))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 13, 6))
+>R : Symbol(R, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 13, 26))
+>args : Symbol(args, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 13, 80))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 13, 6))
+>Simplify : Symbol(Simplify, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 2, 127))
+>R : Symbol(R, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 13, 26))
+}
+const { result } = new class extends Base {
+>result : Symbol(result, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 15, 7))
+>Base : Symbol(Base, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 8, 46))
+
+    data = Flatten({
+>data : Symbol((Anonymous class).data, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 15, 43))
+>Flatten : Symbol(Flatten, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 1, 161), Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 8, 13))
+
+        fruits: {
+>fruits : Symbol(fruits, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 16, 20))
+
+            apple: this.$(<T extends string>(color: T) => ({ color })),
+>apple : Symbol(apple, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 17, 17))
+>this.$ : Symbol(Base.$, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 12, 25))
+>this : Symbol((Anonymous class), Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 15, 22))
+>$ : Symbol(Base.$, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 12, 25))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 18, 27))
+>color : Symbol(color, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 18, 45))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 18, 27))
+>color : Symbol(color, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 18, 60))
+
+            orange: this.$(<T extends string>(color: T) => ({ color })),
+>orange : Symbol(orange, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 18, 71))
+>this.$ : Symbol(Base.$, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 12, 25))
+>this : Symbol((Anonymous class), Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 15, 22))
+>$ : Symbol(Base.$, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 12, 25))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 19, 28))
+>color : Symbol(color, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 19, 46))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 19, 28))
+>color : Symbol(color, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 19, 61))
+
+        },
+        animals: {
+>animals : Symbol(animals, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 20, 10))
+
+            cat: this.$(<T extends string, A extends number>(color: T, age: A) => ({ color, age })),
+>cat : Symbol(cat, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 21, 18))
+>this.$ : Symbol(Base.$, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 12, 25))
+>this : Symbol((Anonymous class), Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 15, 22))
+>$ : Symbol(Base.$, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 12, 25))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 22, 25))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 22, 42))
+>color : Symbol(color, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 22, 61))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 22, 25))
+>age : Symbol(age, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 22, 70))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 22, 42))
+>color : Symbol(color, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 22, 84))
+>age : Symbol(age, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 22, 91))
+
+            dog: this.$(<T extends string, A extends number>(color: T, age: A) => ({ color, age })),
+>dog : Symbol(dog, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 22, 100))
+>this.$ : Symbol(Base.$, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 12, 25))
+>this : Symbol((Anonymous class), Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 15, 22))
+>$ : Symbol(Base.$, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 12, 25))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 23, 25))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 23, 42))
+>color : Symbol(color, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 23, 61))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 23, 25))
+>age : Symbol(age, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 23, 70))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 23, 42))
+>color : Symbol(color, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 23, 84))
+>age : Symbol(age, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 23, 91))
+        }
+    })
+}
+const output = result.apple('red')
+>output : Symbol(output, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 27, 5))
+>result.apple : Symbol(apple)
+>result : Symbol(result, Decl(genericCallInferenceSingleSignatureTypeInstantiation2.ts, 15, 7))
+>apple : Symbol(apple)
+
