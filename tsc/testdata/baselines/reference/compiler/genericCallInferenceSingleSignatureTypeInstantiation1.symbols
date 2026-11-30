@@ -1,0 +1,362 @@
+//// [tests/cases/compiler/genericCallInferenceSingleSignatureTypeInstantiation1.ts] ////
+
+=== genericCallInferenceSingleSignatureTypeInstantiation1.ts ===
+// Inherited methods called through `this` must have the receiver's `this` type substituted
+declare class Base { f<A>(fn: (a: A) => void): (a: A) => this }
+>Base : Symbol(Base, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 0, 0))
+>f : Symbol(Base.f, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 1, 20))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 1, 23))
+>fn : Symbol(fn, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 1, 26))
+>a : Symbol(a, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 1, 31))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 1, 23))
+>a : Symbol(a, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 1, 48))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 1, 23))
+
+class C extends Base {
+>C : Symbol(C, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 1, 63))
+>Base : Symbol(Base, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 0, 0))
+
+    c = 1;
+>c : Symbol(C.c, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 2, 22))
+
+    m() { return this.f(<T>(x: T) => {}) }
+>m : Symbol(C.m, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 3, 10))
+>this.f : Symbol(Base.f, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 1, 20))
+>this : Symbol(C, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 1, 63))
+>f : Symbol(Base.f, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 1, 20))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 4, 25))
+>x : Symbol(x, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 4, 28))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 4, 25))
+}
+class D extends C { d = 1 }
+>D : Symbol(D, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 5, 1))
+>C : Symbol(C, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 1, 63))
+>d : Symbol(D.d, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 6, 19))
+
+const c1 = new C().m();
+>c1 : Symbol(c1, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 7, 5))
+>new C().m : Symbol(C.m, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 3, 10))
+>C : Symbol(C, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 1, 63))
+>m : Symbol(C.m, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 3, 10))
+
+const c2 = c1(1);
+>c2 : Symbol(c2, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 8, 5))
+>c1 : Symbol(c1, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 7, 5))
+
+const d1 = new D().m();
+>d1 : Symbol(d1, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 9, 5))
+>new D().m : Symbol(C.m, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 3, 10))
+>D : Symbol(D, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 5, 1))
+>m : Symbol(C.m, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 3, 10))
+
+const d2 = d1(1);
+>d2 : Symbol(d2, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 10, 5))
+>d1 : Symbol(d1, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 9, 5))
+
+// Type parameters of a generic class
+declare class Box<X> { f<A>(fn: (a: A) => void): (a: A) => X }
+>Box : Symbol(Box, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 10, 17))
+>X : Symbol(X, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 13, 18))
+>f : Symbol(Box.f, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 13, 22))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 13, 25))
+>fn : Symbol(fn, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 13, 28))
+>a : Symbol(a, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 13, 33))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 13, 25))
+>a : Symbol(a, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 13, 50))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 13, 25))
+>X : Symbol(X, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 13, 18))
+
+function g1<X>(b: Box<X>) { return b.f(<T>(x: T) => {}) }
+>g1 : Symbol(g1, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 13, 62))
+>X : Symbol(X, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 14, 12))
+>b : Symbol(b, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 14, 15))
+>Box : Symbol(Box, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 10, 17))
+>X : Symbol(X, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 14, 12))
+>b.f : Symbol(Box.f, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 13, 22))
+>b : Symbol(b, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 14, 15))
+>f : Symbol(Box.f, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 13, 22))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 14, 40))
+>x : Symbol(x, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 14, 43))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 14, 40))
+
+const g1s = g1(null! as Box<string>);
+>g1s : Symbol(g1s, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 15, 5))
+>g1 : Symbol(g1, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 13, 62))
+>Box : Symbol(Box, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 10, 17))
+
+const g1s2 = g1s(1);
+>g1s2 : Symbol(g1s2, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 16, 5))
+>g1s : Symbol(g1s, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 15, 5))
+
+const g1n = g1(null! as Box<number>);
+>g1n : Symbol(g1n, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 17, 5))
+>g1 : Symbol(g1, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 13, 62))
+>Box : Symbol(Box, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 10, 17))
+
+const g1n2 = g1n(1);
+>g1n2 : Symbol(g1n2, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 18, 5))
+>g1n : Symbol(g1n, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 17, 5))
+
+// Type parameters of a generic interface and type literal
+interface IBox<X> { f<A>(fn: (a: A) => void): (a: A) => X }
+>IBox : Symbol(IBox, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 18, 20))
+>X : Symbol(X, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 21, 15))
+>f : Symbol(IBox.f, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 21, 19))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 21, 22))
+>fn : Symbol(fn, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 21, 25))
+>a : Symbol(a, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 21, 30))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 21, 22))
+>a : Symbol(a, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 21, 47))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 21, 22))
+>X : Symbol(X, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 21, 15))
+
+function g2<X>(b: IBox<X>) { return b.f(<T>(x: T) => {}) }
+>g2 : Symbol(g2, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 21, 59))
+>X : Symbol(X, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 22, 12))
+>b : Symbol(b, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 22, 15))
+>IBox : Symbol(IBox, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 18, 20))
+>X : Symbol(X, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 22, 12))
+>b.f : Symbol(IBox.f, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 21, 19))
+>b : Symbol(b, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 22, 15))
+>f : Symbol(IBox.f, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 21, 19))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 22, 41))
+>x : Symbol(x, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 22, 44))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 22, 41))
+
+const g2s = g2(null! as IBox<string>);
+>g2s : Symbol(g2s, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 23, 5))
+>g2 : Symbol(g2, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 21, 59))
+>IBox : Symbol(IBox, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 18, 20))
+
+const g2s2 = g2s(1);
+>g2s2 : Symbol(g2s2, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 24, 5))
+>g2s : Symbol(g2s, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 23, 5))
+
+type LBox<X> = { f<A>(fn: (a: A) => void): (a: A) => X }
+>LBox : Symbol(LBox, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 24, 20))
+>X : Symbol(X, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 25, 10))
+>f : Symbol(f, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 25, 16))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 25, 19))
+>fn : Symbol(fn, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 25, 22))
+>a : Symbol(a, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 25, 27))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 25, 19))
+>a : Symbol(a, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 25, 44))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 25, 19))
+>X : Symbol(X, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 25, 10))
+
+function g3<X>(b: LBox<X>) { return b.f(<T>(x: T) => {}) }
+>g3 : Symbol(g3, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 25, 56))
+>X : Symbol(X, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 26, 12))
+>b : Symbol(b, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 26, 15))
+>LBox : Symbol(LBox, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 24, 20))
+>X : Symbol(X, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 26, 12))
+>b.f : Symbol(f, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 25, 16))
+>b : Symbol(b, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 26, 15))
+>f : Symbol(f, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 25, 16))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 26, 41))
+>x : Symbol(x, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 26, 44))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 26, 41))
+
+const g3s = g3(null! as LBox<string>);
+>g3s : Symbol(g3s, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 27, 5))
+>g3 : Symbol(g3, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 25, 56))
+>LBox : Symbol(LBox, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 24, 20))
+
+const g3s2 = g3s(1);
+>g3s2 : Symbol(g3s2, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 28, 5))
+>g3s : Symbol(g3s, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 27, 5))
+
+// Return type written through a type alias
+type Fn<P, R> = (a: P) => R;
+>Fn : Symbol(Fn, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 28, 20))
+>P : Symbol(P, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 31, 8))
+>R : Symbol(R, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 31, 10))
+>a : Symbol(a, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 31, 17))
+>P : Symbol(P, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 31, 8))
+>R : Symbol(R, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 31, 10))
+
+declare function f4<A, X>(fn: (a: A) => void, x: X): Fn<A, X>;
+>f4 : Symbol(f4, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 31, 28))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 32, 20))
+>X : Symbol(X, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 32, 22))
+>fn : Symbol(fn, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 32, 26))
+>a : Symbol(a, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 32, 31))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 32, 20))
+>x : Symbol(x, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 32, 45))
+>X : Symbol(X, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 32, 22))
+>Fn : Symbol(Fn, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 28, 20))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 32, 20))
+>X : Symbol(X, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 32, 22))
+
+function g4<X>(x: X) { return f4(<T>(x: T) => {}, x) }
+>g4 : Symbol(g4, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 32, 62))
+>X : Symbol(X, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 33, 12))
+>x : Symbol(x, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 33, 15))
+>X : Symbol(X, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 33, 12))
+>f4 : Symbol(f4, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 31, 28))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 33, 34))
+>x : Symbol(x, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 33, 37))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 33, 34))
+>x : Symbol(x, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 33, 15))
+
+const g4s = g4("");
+>g4s : Symbol(g4s, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 34, 5))
+>g4 : Symbol(g4, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 32, 62))
+
+const g4s2 = g4s(1);
+>g4s2 : Symbol(g4s2, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 35, 5))
+>g4s : Symbol(g4s, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 34, 5))
+
+const g4n = g4(1);
+>g4n : Symbol(g4n, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 36, 5))
+>g4 : Symbol(g4, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 32, 62))
+
+const g4n2 = g4n(1);
+>g4n2 : Symbol(g4n2, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 37, 5))
+>g4n : Symbol(g4n, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 36, 5))
+
+// Two levels of generic functions
+declare function f5<A, B>(fn: (a: A) => void, b: B): (a: A) => B;
+>f5 : Symbol(f5, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 37, 20))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 40, 20))
+>B : Symbol(B, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 40, 22))
+>fn : Symbol(fn, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 40, 26))
+>a : Symbol(a, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 40, 31))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 40, 20))
+>b : Symbol(b, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 40, 45))
+>B : Symbol(B, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 40, 22))
+>a : Symbol(a, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 40, 54))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 40, 20))
+>B : Symbol(B, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 40, 22))
+
+function g5<X>(x: X) { return f5(<T>(x: T) => {}, x) }
+>g5 : Symbol(g5, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 40, 65))
+>X : Symbol(X, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 41, 12))
+>x : Symbol(x, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 41, 15))
+>X : Symbol(X, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 41, 12))
+>f5 : Symbol(f5, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 37, 20))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 41, 34))
+>x : Symbol(x, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 41, 37))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 41, 34))
+>x : Symbol(x, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 41, 15))
+
+function h5<Y>(y: Y) { return g5(y) }
+>h5 : Symbol(h5, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 41, 54))
+>Y : Symbol(Y, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 42, 12))
+>y : Symbol(y, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 42, 15))
+>Y : Symbol(Y, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 42, 12))
+>g5 : Symbol(g5, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 40, 65))
+>y : Symbol(y, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 42, 15))
+
+const h5s = h5("");
+>h5s : Symbol(h5s, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 43, 5))
+>h5 : Symbol(h5, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 41, 54))
+
+const h5s2 = h5s(1);
+>h5s2 : Symbol(h5s2, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 44, 5))
+>h5s : Symbol(h5s, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 43, 5))
+
+const h5n = h5(1);
+>h5n : Symbol(h5n, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 45, 5))
+>h5 : Symbol(h5, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 41, 54))
+
+const h5n2 = h5n(1);
+>h5n2 : Symbol(h5n2, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 46, 5))
+>h5n : Symbol(h5n, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 45, 5))
+
+// Construct signatures
+interface Ctor<P, R> { new (a: P): R }
+>Ctor : Symbol(Ctor, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 46, 20))
+>P : Symbol(P, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 49, 15))
+>R : Symbol(R, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 49, 17))
+>a : Symbol(a, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 49, 28))
+>P : Symbol(P, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 49, 15))
+>R : Symbol(R, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 49, 17))
+
+declare function f6<A, X>(fn: (a: A) => void, x: X): Ctor<A, X>;
+>f6 : Symbol(f6, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 49, 38))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 50, 20))
+>X : Symbol(X, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 50, 22))
+>fn : Symbol(fn, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 50, 26))
+>a : Symbol(a, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 50, 31))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 50, 20))
+>x : Symbol(x, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 50, 45))
+>X : Symbol(X, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 50, 22))
+>Ctor : Symbol(Ctor, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 46, 20))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 50, 20))
+>X : Symbol(X, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 50, 22))
+
+function g6<X>(x: X) { return f6(<T>(x: T) => {}, x) }
+>g6 : Symbol(g6, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 50, 64))
+>X : Symbol(X, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 51, 12))
+>x : Symbol(x, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 51, 15))
+>X : Symbol(X, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 51, 12))
+>f6 : Symbol(f6, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 49, 38))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 51, 34))
+>x : Symbol(x, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 51, 37))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 51, 34))
+>x : Symbol(x, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 51, 15))
+
+const g6s = g6("");
+>g6s : Symbol(g6s, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 52, 5))
+>g6 : Symbol(g6, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 50, 64))
+
+const g6s2 = new g6s(1);
+>g6s2 : Symbol(g6s2, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 53, 5))
+>g6s : Symbol(g6s, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 52, 5))
+
+const g6n = g6(1);
+>g6n : Symbol(g6n, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 54, 5))
+>g6 : Symbol(g6, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 50, 64))
+
+const g6n2 = new g6n(1);
+>g6n2 : Symbol(g6n2, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 55, 5))
+>g6n : Symbol(g6n, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 54, 5))
+
+// The receiver's type arguments must not be applied twice
+class K<B> {
+>K : Symbol(K, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 55, 24))
+>B : Symbol(B, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 58, 8))
+
+    f<A>(fn: (a: A) => void): (a: A) => B { return null! }
+>f : Symbol(K.f, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 58, 12))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 59, 6))
+>fn : Symbol(fn, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 59, 9))
+>a : Symbol(a, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 59, 14))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 59, 6))
+>a : Symbol(a, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 59, 31))
+>A : Symbol(A, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 59, 6))
+>B : Symbol(B, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 58, 8))
+
+    m(other: K<B[]>) { return other.f(<T>(x: T) => {}) }
+>m : Symbol(K.m, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 59, 58))
+>other : Symbol(other, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 60, 6))
+>K : Symbol(K, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 55, 24))
+>B : Symbol(B, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 58, 8))
+>other.f : Symbol(K.f, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 58, 12))
+>other : Symbol(other, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 60, 6))
+>f : Symbol(K.f, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 58, 12))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 60, 39))
+>x : Symbol(x, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 60, 42))
+>T : Symbol(T, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 60, 39))
+}
+const ks = new K<string>().m(null!);
+>ks : Symbol(ks, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 62, 5))
+>new K<string>().m : Symbol(K.m, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 59, 58))
+>K : Symbol(K, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 55, 24))
+>m : Symbol(K.m, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 59, 58))
+
+const ks2 = ks(1);
+>ks2 : Symbol(ks2, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 63, 5))
+>ks : Symbol(ks, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 62, 5))
+
+const kn = new K<number>().m(null!);
+>kn : Symbol(kn, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 64, 5))
+>new K<number>().m : Symbol(K.m, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 59, 58))
+>K : Symbol(K, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 55, 24))
+>m : Symbol(K.m, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 59, 58))
+
+const kn2 = kn(1);
+>kn2 : Symbol(kn2, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 65, 5))
+>kn : Symbol(kn, Decl(genericCallInferenceSingleSignatureTypeInstantiation1.ts, 64, 5))
+

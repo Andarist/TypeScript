@@ -1,0 +1,352 @@
+//// [tests/cases/compiler/genericCallInferenceSingleSignatureTypeInstantiation1.ts] ////
+
+=== genericCallInferenceSingleSignatureTypeInstantiation1.ts ===
+// Inherited methods called through `this` must have the receiver's `this` type substituted
+declare class Base { f<A>(fn: (a: A) => void): (a: A) => this }
+>Base : Base
+>f : <A>(fn: (a: A) => void) => (a: A) => this
+>fn : (a: A) => void
+>a : A
+>a : A
+
+class C extends Base {
+>C : C
+>Base : Base
+
+    c = 1;
+>c : number
+>1 : 1
+
+    m() { return this.f(<T>(x: T) => {}) }
+>m : () => <T>(a: T) => this
+>this.f(<T>(x: T) => {}) : <T>(a: T) => this
+>this.f : <A>(fn: (a: A) => void) => (a: A) => this
+>this : this
+>f : <A>(fn: (a: A) => void) => (a: A) => this
+><T>(x: T) => {} : <T>(x: T) => void
+>x : T
+}
+class D extends C { d = 1 }
+>D : D
+>C : C
+>d : number
+>1 : 1
+
+const c1 = new C().m();
+>c1 : <T>(a: T) => C
+>new C().m() : <T>(a: T) => C
+>new C().m : () => <T>(a: T) => C
+>new C() : C
+>C : typeof C
+>m : () => <T>(a: T) => C
+
+const c2 = c1(1);
+>c2 : C
+>c1(1) : C
+>c1 : <T>(a: T) => C
+>1 : 1
+
+const d1 = new D().m();
+>d1 : <T>(a: T) => C
+>new D().m() : <T>(a: T) => C
+>new D().m : () => <T>(a: T) => C
+>new D() : D
+>D : typeof D
+>m : () => <T>(a: T) => C
+
+const d2 = d1(1);
+>d2 : C
+>d1(1) : C
+>d1 : <T>(a: T) => C
+>1 : 1
+
+// Type parameters of a generic class
+declare class Box<X> { f<A>(fn: (a: A) => void): (a: A) => X }
+>Box : Box<X>
+>f : <A>(fn: (a: A) => void) => (a: A) => X
+>fn : (a: A) => void
+>a : A
+>a : A
+
+function g1<X>(b: Box<X>) { return b.f(<T>(x: T) => {}) }
+>g1 : <X>(b: Box<X>) => <T>(a: T) => X
+>b : Box<X>
+>b.f(<T>(x: T) => {}) : <T>(a: T) => X
+>b.f : <A>(fn: (a: A) => void) => (a: A) => X
+>b : Box<X>
+>f : <A>(fn: (a: A) => void) => (a: A) => X
+><T>(x: T) => {} : <T>(x: T) => void
+>x : T
+
+const g1s = g1(null! as Box<string>);
+>g1s : <T>(a: T) => string
+>g1(null! as Box<string>) : <T>(a: T) => string
+>g1 : <X>(b: Box<X>) => <T>(a: T) => X
+>null! as Box<string> : Box<string>
+>null! : never
+
+const g1s2 = g1s(1);
+>g1s2 : string
+>g1s(1) : string
+>g1s : <T>(a: T) => string
+>1 : 1
+
+const g1n = g1(null! as Box<number>);
+>g1n : <T>(a: T) => string
+>g1(null! as Box<number>) : <T>(a: T) => string
+>g1 : <X>(b: Box<X>) => <T>(a: T) => X
+>null! as Box<number> : Box<number>
+>null! : never
+
+const g1n2 = g1n(1);
+>g1n2 : string
+>g1n(1) : string
+>g1n : <T>(a: T) => string
+>1 : 1
+
+// Type parameters of a generic interface and type literal
+interface IBox<X> { f<A>(fn: (a: A) => void): (a: A) => X }
+>f : <A>(fn: (a: A) => void) => (a: A) => X
+>fn : (a: A) => void
+>a : A
+>a : A
+
+function g2<X>(b: IBox<X>) { return b.f(<T>(x: T) => {}) }
+>g2 : <X>(b: IBox<X>) => <T>(a: T) => X
+>b : IBox<X>
+>b.f(<T>(x: T) => {}) : <T>(a: T) => X
+>b.f : <A>(fn: (a: A) => void) => (a: A) => X
+>b : IBox<X>
+>f : <A>(fn: (a: A) => void) => (a: A) => X
+><T>(x: T) => {} : <T>(x: T) => void
+>x : T
+
+const g2s = g2(null! as IBox<string>);
+>g2s : <T>(a: T) => string
+>g2(null! as IBox<string>) : <T>(a: T) => string
+>g2 : <X>(b: IBox<X>) => <T>(a: T) => X
+>null! as IBox<string> : IBox<string>
+>null! : never
+
+const g2s2 = g2s(1);
+>g2s2 : string
+>g2s(1) : string
+>g2s : <T>(a: T) => string
+>1 : 1
+
+type LBox<X> = { f<A>(fn: (a: A) => void): (a: A) => X }
+>LBox : LBox<X>
+>f : <A>(fn: (a: A) => void) => (a: A) => X
+>fn : (a: A) => void
+>a : A
+>a : A
+
+function g3<X>(b: LBox<X>) { return b.f(<T>(x: T) => {}) }
+>g3 : <X>(b: LBox<X>) => <T>(a: T) => X
+>b : LBox<X>
+>b.f(<T>(x: T) => {}) : <T>(a: T) => X
+>b.f : <A>(fn: (a: A) => void) => (a: A) => X
+>b : LBox<X>
+>f : <A>(fn: (a: A) => void) => (a: A) => X
+><T>(x: T) => {} : <T>(x: T) => void
+>x : T
+
+const g3s = g3(null! as LBox<string>);
+>g3s : <T>(a: T) => string
+>g3(null! as LBox<string>) : <T>(a: T) => string
+>g3 : <X>(b: LBox<X>) => <T>(a: T) => X
+>null! as LBox<string> : LBox<string>
+>null! : never
+
+const g3s2 = g3s(1);
+>g3s2 : string
+>g3s(1) : string
+>g3s : <T>(a: T) => string
+>1 : 1
+
+// Return type written through a type alias
+type Fn<P, R> = (a: P) => R;
+>Fn : Fn<P, R>
+>a : P
+
+declare function f4<A, X>(fn: (a: A) => void, x: X): Fn<A, X>;
+>f4 : <A, X>(fn: (a: A) => void, x: X) => Fn<A, X>
+>fn : (a: A) => void
+>a : A
+>x : X
+
+function g4<X>(x: X) { return f4(<T>(x: T) => {}, x) }
+>g4 : <X>(x: X) => <T>(a: T) => X
+>x : X
+>f4(<T>(x: T) => {}, x) : <T>(a: T) => X
+>f4 : <A, X_1>(fn: (a: A) => void, x: X_1) => Fn<A, X_1>
+><T>(x: T) => {} : <T>(x: T) => void
+>x : T
+>x : X
+
+const g4s = g4("");
+>g4s : <T>(a: T) => string
+>g4("") : <T>(a: T) => string
+>g4 : <X>(x: X) => <T>(a: T) => X
+>"" : ""
+
+const g4s2 = g4s(1);
+>g4s2 : string
+>g4s(1) : string
+>g4s : <T>(a: T) => string
+>1 : 1
+
+const g4n = g4(1);
+>g4n : <T>(a: T) => string
+>g4(1) : <T>(a: T) => string
+>g4 : <X>(x: X) => <T>(a: T) => X
+>1 : 1
+
+const g4n2 = g4n(1);
+>g4n2 : string
+>g4n(1) : string
+>g4n : <T>(a: T) => string
+>1 : 1
+
+// Two levels of generic functions
+declare function f5<A, B>(fn: (a: A) => void, b: B): (a: A) => B;
+>f5 : <A, B>(fn: (a: A) => void, b: B) => (a: A) => B
+>fn : (a: A) => void
+>a : A
+>b : B
+>a : A
+
+function g5<X>(x: X) { return f5(<T>(x: T) => {}, x) }
+>g5 : <X>(x: X) => <T>(a: T) => X
+>x : X
+>f5(<T>(x: T) => {}, x) : <T>(a: T) => X
+>f5 : <A, B>(fn: (a: A) => void, b: B) => (a: A) => B
+><T>(x: T) => {} : <T>(x: T) => void
+>x : T
+>x : X
+
+function h5<Y>(y: Y) { return g5(y) }
+>h5 : <Y>(y: Y) => <T>(a: T) => Y
+>y : Y
+>g5(y) : <T>(a: T) => Y
+>g5 : <X>(x: X) => <T>(a: T) => X
+>y : Y
+
+const h5s = h5("");
+>h5s : <T>(a: T) => X
+>h5("") : <T>(a: T) => X
+>h5 : <Y>(y: Y) => <T>(a: T) => Y
+>"" : ""
+
+const h5s2 = h5s(1);
+>h5s2 : X
+>h5s(1) : X
+>h5s : <T>(a: T) => X
+>1 : 1
+
+const h5n = h5(1);
+>h5n : <T>(a: T) => X
+>h5(1) : <T>(a: T) => X
+>h5 : <Y>(y: Y) => <T>(a: T) => Y
+>1 : 1
+
+const h5n2 = h5n(1);
+>h5n2 : X
+>h5n(1) : X
+>h5n : <T>(a: T) => X
+>1 : 1
+
+// Construct signatures
+interface Ctor<P, R> { new (a: P): R }
+>a : P
+
+declare function f6<A, X>(fn: (a: A) => void, x: X): Ctor<A, X>;
+>f6 : <A, X>(fn: (a: A) => void, x: X) => Ctor<A, X>
+>fn : (a: A) => void
+>a : A
+>x : X
+
+function g6<X>(x: X) { return f6(<T>(x: T) => {}, x) }
+>g6 : <X>(x: X) => new <T>(a: T) => X
+>x : X
+>f6(<T>(x: T) => {}, x) : new <T>(a: T) => X
+>f6 : <A, X_1>(fn: (a: A) => void, x: X_1) => Ctor<A, X_1>
+><T>(x: T) => {} : <T>(x: T) => void
+>x : T
+>x : X
+
+const g6s = g6("");
+>g6s : new <T>(a: T) => X
+>g6("") : new <T>(a: T) => X
+>g6 : <X>(x: X) => new <T>(a: T) => X
+>"" : ""
+
+const g6s2 = new g6s(1);
+>g6s2 : X
+>new g6s(1) : X
+>g6s : new <T>(a: T) => X
+>1 : 1
+
+const g6n = g6(1);
+>g6n : new <T>(a: T) => X
+>g6(1) : new <T>(a: T) => X
+>g6 : <X>(x: X) => new <T>(a: T) => X
+>1 : 1
+
+const g6n2 = new g6n(1);
+>g6n2 : X
+>new g6n(1) : X
+>g6n : new <T>(a: T) => X
+>1 : 1
+
+// The receiver's type arguments must not be applied twice
+class K<B> {
+>K : K<B>
+
+    f<A>(fn: (a: A) => void): (a: A) => B { return null! }
+>f : <A>(fn: (a: A) => void) => (a: A) => B
+>fn : (a: A) => void
+>a : A
+>a : A
+>null! : never
+
+    m(other: K<B[]>) { return other.f(<T>(x: T) => {}) }
+>m : (other: K<B[]>) => <T>(a: T) => B[][]
+>other : K<B[]>
+>other.f(<T>(x: T) => {}) : <T>(a: T) => B[][]
+>other.f : <A>(fn: (a: A) => void) => (a: A) => B[][][][]
+>other : K<B[]>
+>f : <A>(fn: (a: A) => void) => (a: A) => B[][][][]
+><T>(x: T) => {} : <T>(x: T) => void
+>x : T
+}
+const ks = new K<string>().m(null!);
+>ks : <T>(a: T) => string[]
+>new K<string>().m(null!) : <T>(a: T) => string[]
+>new K<string>().m : (other: K<string[]>) => <T>(a: T) => string[]
+>new K<string>() : K<string>
+>K : typeof K
+>m : (other: K<string[]>) => <T>(a: T) => string[]
+>null! : never
+
+const ks2 = ks(1);
+>ks2 : string[]
+>ks(1) : string[]
+>ks : <T>(a: T) => string[]
+>1 : 1
+
+const kn = new K<number>().m(null!);
+>kn : <T>(a: T) => number[]
+>new K<number>().m(null!) : <T>(a: T) => number[]
+>new K<number>().m : (other: K<number[]>) => <T>(a: T) => number[]
+>new K<number>() : K<number>
+>K : typeof K
+>m : (other: K<number[]>) => <T>(a: T) => number[]
+>null! : never
+
+const kn2 = kn(1);
+>kn2 : number[]
+>kn(1) : number[]
+>kn : <T>(a: T) => number[]
+>1 : 1
+
