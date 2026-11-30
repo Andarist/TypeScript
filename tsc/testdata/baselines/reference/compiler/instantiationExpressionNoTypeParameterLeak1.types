@@ -12,16 +12,16 @@ export const test1 = <X,>(g: <A>(x: X) => X) => g<string>;
 >g : <A>(x: X) => X
 
 export const output1 = test1<number>((y: number) => 1);
->output1 : (x: X) => X
->test1<number>((y: number) => 1) : (x: X) => X
+>output1 : (x: number) => number
+>test1<number>((y: number) => 1) : (x: number) => number
 >test1 : <X>(g: <A>(x: X) => X) => (x: X) => X
 >(y: number) => 1 : (y: number) => number
 >y : number
 >1 : 1
 
 output1(1);
->output1(1) : X
->output1 : (x: X) => X
+>output1(1) : number
+>output1 : (x: number) => number
 >1 : 1
 
 export function test2<X>(g: <A>(x: X) => X) {
@@ -143,8 +143,8 @@ export const test7 = <X,>(o: { g: <A>(x: X) => X }) => o.g<string>;
 >g : <A>(x: X) => X
 
 export const output7 = test7<number>({ g: (y: number) => 1 });
->output7 : (x: X) => X
->test7<number>({ g: (y: number) => 1 }) : (x: X) => X
+>output7 : (x: number) => number
+>test7<number>({ g: (y: number) => 1 }) : (x: number) => number
 >test7 : <X>(o: { g: <A>(x: X) => X; }) => (x: X) => X
 >{ g: (y: number) => 1 } : { g: (y: number) => number; }
 >g : (y: number) => number
@@ -153,7 +153,7 @@ export const output7 = test7<number>({ g: (y: number) => 1 });
 >1 : 1
 
 output7(1);
->output7(1) : X
->output7 : (x: X) => X
+>output7(1) : number
+>output7 : (x: number) => number
 >1 : 1
 

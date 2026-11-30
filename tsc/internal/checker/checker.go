@@ -23272,6 +23272,27 @@ func (c *Checker) getObjectTypeInstantiation(t *Type, m *TypeMapper, alias *Type
 
 func (c *Checker) isTypeParameterPossiblyReferenced(tp *Type, node *ast.Node) bool {
 	var containsReference func(*ast.Node) bool
+	// Reports whether the entity named by a type query or an instantiation expression could depend on tp,
+	// either because the entity is declared within tp's scope or because its type arguments reference tp.
+	entityNameContainsReference := func(entityName *ast.Node, typeArguments []*ast.Node) bool {
+		firstIdentifier := ast.GetFirstIdentifier(entityName)
+		if ast.IsThisIdentifier(firstIdentifier) {
+			return true // Don't attempt to analyze typeof this.xxx
+		}
+		firstIdentifierSymbol := c.getResolvedSymbol(firstIdentifier)
+		tpDeclaration := tp.symbol.Declarations()[0] // There is exactly one declaration, otherwise `containsReference` is not called
+		var tpScope *ast.Node
+		switch {
+		case ast.IsTypeParameterDeclaration(tpDeclaration):
+			tpScope = tpDeclaration.Parent // Type parameter is a regular type parameter, e.g. foo<T>
+		case tp.AsTypeParameter().isThisType:
+			tpScope = tpDeclaration // Type parameter is the this type, and its declaration is the class declaration.
+		default:
+			return true // Type parameter's declaration was unrecognized, e.g. comes from JSDoc annotation.
+		}
+		return core.Some(firstIdentifierSymbol.Declarations(), func(d *ast.Node) bool { return isNodeDescendantOf(d, tpScope) }) ||
+			core.Some(typeArguments, containsReference)
+	}
 	containsReference = func(node *ast.Node) bool {
 		switch node.Kind {
 		case ast.KindThisType:
@@ -23282,24 +23303,15 @@ func (c *Checker) isTypeParameterPossiblyReferenced(tp *Type, node *ast.Node) bo
 				return true
 			}
 		case ast.KindTypeQuery:
-			entityName := node.AsTypeQueryNode().ExprName
-			firstIdentifier := ast.GetFirstIdentifier(entityName)
-			if !ast.IsThisIdentifier(firstIdentifier) {
-				firstIdentifierSymbol := c.getResolvedSymbol(firstIdentifier)
-				tpDeclaration := tp.symbol.Declarations()[0] // There is exactly one declaration, otherwise `containsReference` is not called
-				var tpScope *ast.Node
-				switch {
-				case ast.IsTypeParameterDeclaration(tpDeclaration):
-					tpScope = tpDeclaration.Parent // Type parameter is a regular type parameter, e.g. foo<T>
-				case tp.AsTypeParameter().isThisType:
-					tpScope = tpDeclaration // Type parameter is the this type, and its declaration is the class declaration.
-				}
-				if tpScope != nil {
-					return core.Some(firstIdentifierSymbol.Declarations(), func(d *ast.Node) bool { return isNodeDescendantOf(d, tpScope) }) ||
-						core.Some(node.TypeArguments(), containsReference)
-				}
+			return entityNameContainsReference(node.AsTypeQueryNode().ExprName, node.TypeArguments())
+		case ast.KindExpressionWithTypeArguments:
+			// An instantiation expression like g<string> in an expression-bodied arrow function. Its type
+			// is derived from the type of the expression, so it can reference tp without naming it.
+			expression := node.Expression()
+			if !ast.IsEntityNameExpression(expression) {
+				return true
 			}
-			return true
+			return entityNameContainsReference(expression, node.TypeArguments())
 		case ast.KindMethodDeclaration, ast.KindMethodSignature:
 			returnType := node.Type()
 			return returnType == nil && node.Body() != nil ||
