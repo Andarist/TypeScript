@@ -21,9 +21,9 @@ const f1 = <X,>(isG: (v: unknown) => v is <A>(x: X) => X) => isG(g) ? g<string> 
 >undefined : undefined
 
 f1<number>((v): v is <A>(x: number) => number => true)!(1);
->f1<number>((v): v is <A>(x: number) => number => true)!(1) : X
->f1<number>((v): v is <A>(x: number) => number => true)! : (x: X) => X
->f1<number>((v): v is <A>(x: number) => number => true) : ((x: X) => X) | undefined
+>f1<number>((v): v is <A>(x: number) => number => true)!(1) : number
+>f1<number>((v): v is <A>(x: number) => number => true)! : (x: number) => number
+>f1<number>((v): v is <A>(x: number) => number => true) : ((x: number) => number) | undefined
 >f1 : <X>(isG: (v: unknown) => v is <A>(x: X) => X) => ((x: X) => X) | undefined
 >(v): v is <A>(x: number) => number => true : (v: unknown) => v is <A>(x: number) => number
 >v : unknown
@@ -58,9 +58,9 @@ const f2 = <X,>(x: X) => hasG(box, x) ? box.g<string> : undefined;
 
 const n: number = f2(1)!(1);
 >n : number
->f2(1)!(1) : X
->f2(1)! : (x: X) => X
->f2(1) : ((x: X) => X) | undefined
+>f2(1)!(1) : number
+>f2(1)! : (x: number) => number
+>f2(1) : ((x: number) => number) | undefined
 >f2 : <X>(x: X) => ((x: X) => X) | undefined
 >1 : 1
 >1 : 1
@@ -82,8 +82,8 @@ const f3 = <X,>(h: <A>(x: X) => X) => (auto = h, auto<string>);
 >auto : <A>(x: X) => X
 
 f3<number>((y: number) => 1)(1);
->f3<number>((y: number) => 1)(1) : X
->f3<number>((y: number) => 1) : (x: X) => X
+>f3<number>((y: number) => 1)(1) : number
+>f3<number>((y: number) => 1) : (x: number) => number
 >f3 : <X>(h: <A>(x: X) => X) => (x: X) => X
 >(y: number) => 1 : (y: number) => number
 >y : number
@@ -105,8 +105,8 @@ const f4 = <X,>(assertG: (v: unknown) => asserts v is <A>(x: X) => X) => (assert
 >g : <A>(x: X) => X
 
 f4<number>((v) => {})(1);
->f4<number>((v) => {})(1) : X
->f4<number>((v) => {}) : (x: X) => X
+>f4<number>((v) => {})(1) : number
+>f4<number>((v) => {}) : (x: number) => number
 >f4 : <X>(assertG: (v: unknown) => asserts v is <A>(x: X) => X) => (x: X) => X
 >(v) => {} : (v: unknown) => void
 >v : unknown
@@ -131,10 +131,10 @@ const f5 = <X,>(isG: (v: unknown) => v is <A>(x: X) => X) => isG(c) ? () => c<st
 >undefined : undefined
 
 f5<number>((v): v is <A>(x: number) => number => true)!()(1);
->f5<number>((v): v is <A>(x: number) => number => true)!()(1) : X
->f5<number>((v): v is <A>(x: number) => number => true)!() : (x: X) => X
->f5<number>((v): v is <A>(x: number) => number => true)! : () => (x: X) => X
->f5<number>((v): v is <A>(x: number) => number => true) : (() => (x: X) => X) | undefined
+>f5<number>((v): v is <A>(x: number) => number => true)!()(1) : number
+>f5<number>((v): v is <A>(x: number) => number => true)!() : (x: number) => number
+>f5<number>((v): v is <A>(x: number) => number => true)! : () => (x: number) => number
+>f5<number>((v): v is <A>(x: number) => number => true) : (() => (x: number) => number) | undefined
 >f5 : <X>(isG: (v: unknown) => v is <A>(x: X) => X) => (() => (x: X) => X) | undefined
 >(v): v is <A>(x: number) => number => true : (v: unknown) => v is <A>(x: number) => number
 >v : unknown
@@ -159,9 +159,9 @@ const f6 = <X,>(isG: (v: unknown) => v is <A>(x: X) => X) => isG(g) ? (null! as 
 >undefined : undefined
 
 f6<number>((v): v is <A>(x: number) => number => true)!(1);
->f6<number>((v): v is <A>(x: number) => number => true)!(1) : X
->f6<number>((v): v is <A>(x: number) => number => true)! : typeof g<string>
->f6<number>((v): v is <A>(x: number) => number => true) : typeof g<string> | undefined
+>f6<number>((v): v is <A>(x: number) => number => true)!(1) : number
+>f6<number>((v): v is <A>(x: number) => number => true)! : (x: number) => number
+>f6<number>((v): v is <A>(x: number) => number => true) : ((x: number) => number) | undefined
 >f6 : <X>(isG: (v: unknown) => v is <A>(x: X) => X) => typeof g<string> | undefined
 >(v): v is <A>(x: number) => number => true : (v: unknown) => v is <A>(x: number) => number
 >v : unknown

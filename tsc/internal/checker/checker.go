@@ -23271,6 +23271,24 @@ func (c *Checker) getObjectTypeInstantiation(t *Type, m *TypeMapper, alias *Type
 }
 
 func (c *Checker) isTypeParameterPossiblyReferenced(tp *Type, node *ast.Node) bool {
+	// An entity declared outside tp's scope can still be narrowed within it to a type that references tp,
+	// e.g. by a type predicate or an assignment. Any such narrowing shows up as a flow node on the path from
+	// the reference back to the start of the scope, so the reference is only known to keep its outer type
+	// when that path consists of nothing but the start nodes of the scope's nested functions.
+	mayBeNarrowedWithinScope := func(reference *ast.Node, tpScope *ast.Node) bool {
+		flow := reference.FlowNodeData().FlowNode
+		for flow != nil {
+			if flow.Flags&ast.FlowFlagsStart == 0 {
+				return true
+			}
+			container := flow.Node
+			if container == nil || container == tpScope || !isNodeDescendantOf(container, tpScope) {
+				return false
+			}
+			flow = container.FlowNodeData().FlowNode
+		}
+		return false
+	}
 	var containsReference func(*ast.Node) bool
 	// Reports whether the entity named by a type query or an instantiation expression could depend on tp,
 	// either because the entity is declared within tp's scope or because its type arguments reference tp.
@@ -23291,6 +23309,7 @@ func (c *Checker) isTypeParameterPossiblyReferenced(tp *Type, node *ast.Node) bo
 			return true // Type parameter's declaration was unrecognized, e.g. comes from JSDoc annotation.
 		}
 		return core.Some(firstIdentifierSymbol.Declarations(), func(d *ast.Node) bool { return isNodeDescendantOf(d, tpScope) }) ||
+			mayBeNarrowedWithinScope(firstIdentifier, tpScope) ||
 			core.Some(typeArguments, containsReference)
 	}
 	containsReference = func(node *ast.Node) bool {
