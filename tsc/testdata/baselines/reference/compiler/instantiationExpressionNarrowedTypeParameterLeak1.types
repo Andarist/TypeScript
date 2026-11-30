@@ -1,0 +1,171 @@
+//// [tests/cases/compiler/instantiationExpressionNarrowedTypeParameterLeak1.ts] ////
+
+=== instantiationExpressionNarrowedTypeParameterLeak1.ts ===
+// Outer variables can be narrowed within the type parameter's scope to types that reference it
+
+declare let g: unknown;
+>g : unknown
+
+const f1 = <X,>(isG: (v: unknown) => v is <A>(x: X) => X) => isG(g) ? g<string> : undefined;
+>f1 : <X>(isG: (v: unknown) => v is <A>(x: X) => X) => ((x: X) => X) | undefined
+><X,>(isG: (v: unknown) => v is <A>(x: X) => X) => isG(g) ? g<string> : undefined : <X>(isG: (v: unknown) => v is <A>(x: X) => X) => ((x: X) => X) | undefined
+>isG : (v: unknown) => v is <A>(x: X) => X
+>v : unknown
+>x : X
+>isG(g) ? g<string> : undefined : ((x: X) => X) | undefined
+>isG(g) : boolean
+>isG : (v: unknown) => v is <A>(x: X) => X
+>g : unknown
+>g<string> : (x: X) => X
+>g : <A>(x: X) => X
+>undefined : undefined
+
+f1<number>((v): v is <A>(x: number) => number => true)!(1);
+>f1<number>((v): v is <A>(x: number) => number => true)!(1) : X
+>f1<number>((v): v is <A>(x: number) => number => true)! : (x: X) => X
+>f1<number>((v): v is <A>(x: number) => number => true) : ((x: X) => X) | undefined
+>f1 : <X>(isG: (v: unknown) => v is <A>(x: X) => X) => ((x: X) => X) | undefined
+>(v): v is <A>(x: number) => number => true : (v: unknown) => v is <A>(x: number) => number
+>v : unknown
+>x : number
+>true : true
+>1 : 1
+
+declare let box: unknown;
+>box : unknown
+
+declare function hasG<T>(b: unknown, x: T): b is { g: <A>(x: T) => T };
+>hasG : <T>(b: unknown, x: T) => b is { g: <A>(x: T) => T; }
+>b : unknown
+>x : T
+>g : <A>(x: T) => T
+>x : T
+
+const f2 = <X,>(x: X) => hasG(box, x) ? box.g<string> : undefined;
+>f2 : <X>(x: X) => ((x: X) => X) | undefined
+><X,>(x: X) => hasG(box, x) ? box.g<string> : undefined : <X>(x: X) => ((x: X) => X) | undefined
+>x : X
+>hasG(box, x) ? box.g<string> : undefined : ((x: X) => X) | undefined
+>hasG(box, x) : boolean
+>hasG : <T>(b: unknown, x: T) => b is { g: <A>(x: T) => T; }
+>box : unknown
+>x : X
+>box.g<string> : (x: X) => X
+>box.g : <A>(x: X) => X
+>box : { g: <A>(x: X) => X; }
+>g : <A>(x: X) => X
+>undefined : undefined
+
+const n: number = f2(1)!(1);
+>n : number
+>f2(1)!(1) : X
+>f2(1)! : (x: X) => X
+>f2(1) : ((x: X) => X) | undefined
+>f2 : <X>(x: X) => ((x: X) => X) | undefined
+>1 : 1
+>1 : 1
+
+let auto;
+>auto : any
+
+const f3 = <X,>(h: <A>(x: X) => X) => (auto = h, auto<string>);
+>f3 : <X>(h: <A>(x: X) => X) => (x: X) => X
+><X,>(h: <A>(x: X) => X) => (auto = h, auto<string>) : <X>(h: <A>(x: X) => X) => (x: X) => X
+>h : <A>(x: X) => X
+>x : X
+>(auto = h, auto<string>) : (x: X) => X
+>auto = h, auto<string> : (x: X) => X
+>auto = h : <A>(x: X) => X
+>auto : any
+>h : <A>(x: X) => X
+>auto<string> : (x: X) => X
+>auto : <A>(x: X) => X
+
+f3<number>((y: number) => 1)(1);
+>f3<number>((y: number) => 1)(1) : X
+>f3<number>((y: number) => 1) : (x: X) => X
+>f3 : <X>(h: <A>(x: X) => X) => (x: X) => X
+>(y: number) => 1 : (y: number) => number
+>y : number
+>1 : 1
+>1 : 1
+
+const f4 = <X,>(assertG: (v: unknown) => asserts v is <A>(x: X) => X) => (assertG(g), g<string>);
+>f4 : <X>(assertG: (v: unknown) => asserts v is <A>(x: X) => X) => (x: X) => X
+><X,>(assertG: (v: unknown) => asserts v is <A>(x: X) => X) => (assertG(g), g<string>) : <X>(assertG: (v: unknown) => asserts v is <A>(x: X) => X) => (x: X) => X
+>assertG : (v: unknown) => asserts v is <A>(x: X) => X
+>v : unknown
+>x : X
+>(assertG(g), g<string>) : (x: X) => X
+>assertG(g), g<string> : (x: X) => X
+>assertG(g) : void
+>assertG : (v: unknown) => asserts v is <A>(x: X) => X
+>g : unknown
+>g<string> : (x: X) => X
+>g : <A>(x: X) => X
+
+f4<number>((v) => {})(1);
+>f4<number>((v) => {})(1) : X
+>f4<number>((v) => {}) : (x: X) => X
+>f4 : <X>(assertG: (v: unknown) => asserts v is <A>(x: X) => X) => (x: X) => X
+>(v) => {} : (v: unknown) => void
+>v : unknown
+>1 : 1
+
+declare const c: unknown;
+>c : unknown
+
+const f5 = <X,>(isG: (v: unknown) => v is <A>(x: X) => X) => isG(c) ? () => c<string> : undefined;
+>f5 : <X>(isG: (v: unknown) => v is <A>(x: X) => X) => (() => (x: X) => X) | undefined
+><X,>(isG: (v: unknown) => v is <A>(x: X) => X) => isG(c) ? () => c<string> : undefined : <X>(isG: (v: unknown) => v is <A>(x: X) => X) => (() => (x: X) => X) | undefined
+>isG : (v: unknown) => v is <A>(x: X) => X
+>v : unknown
+>x : X
+>isG(c) ? () => c<string> : undefined : (() => (x: X) => X) | undefined
+>isG(c) : boolean
+>isG : (v: unknown) => v is <A>(x: X) => X
+>c : unknown
+>() => c<string> : () => (x: X) => X
+>c<string> : (x: X) => X
+>c : <A>(x: X) => X
+>undefined : undefined
+
+f5<number>((v): v is <A>(x: number) => number => true)!()(1);
+>f5<number>((v): v is <A>(x: number) => number => true)!()(1) : X
+>f5<number>((v): v is <A>(x: number) => number => true)!() : (x: X) => X
+>f5<number>((v): v is <A>(x: number) => number => true)! : () => (x: X) => X
+>f5<number>((v): v is <A>(x: number) => number => true) : (() => (x: X) => X) | undefined
+>f5 : <X>(isG: (v: unknown) => v is <A>(x: X) => X) => (() => (x: X) => X) | undefined
+>(v): v is <A>(x: number) => number => true : (v: unknown) => v is <A>(x: number) => number
+>v : unknown
+>x : number
+>true : true
+>1 : 1
+
+const f6 = <X,>(isG: (v: unknown) => v is <A>(x: X) => X) => isG(g) ? (null! as typeof g<string>) : undefined;
+>f6 : <X>(isG: (v: unknown) => v is <A>(x: X) => X) => typeof g<string> | undefined
+><X,>(isG: (v: unknown) => v is <A>(x: X) => X) => isG(g) ? (null! as typeof g<string>) : undefined : <X>(isG: (v: unknown) => v is <A>(x: X) => X) => typeof g<string> | undefined
+>isG : (v: unknown) => v is <A>(x: X) => X
+>v : unknown
+>x : X
+>isG(g) ? (null! as typeof g<string>) : undefined : typeof g<string> | undefined
+>isG(g) : boolean
+>isG : (v: unknown) => v is <A>(x: X) => X
+>g : unknown
+>(null! as typeof g<string>) : typeof g<string>
+>null! as typeof g<string> : typeof g<string>
+>null! : never
+>g : <A>(x: X) => X
+>undefined : undefined
+
+f6<number>((v): v is <A>(x: number) => number => true)!(1);
+>f6<number>((v): v is <A>(x: number) => number => true)!(1) : X
+>f6<number>((v): v is <A>(x: number) => number => true)! : typeof g<string>
+>f6<number>((v): v is <A>(x: number) => number => true) : typeof g<string> | undefined
+>f6 : <X>(isG: (v: unknown) => v is <A>(x: X) => X) => typeof g<string> | undefined
+>(v): v is <A>(x: number) => number => true : (v: unknown) => v is <A>(x: number) => number
+>v : unknown
+>x : number
+>true : true
+>1 : 1
+
