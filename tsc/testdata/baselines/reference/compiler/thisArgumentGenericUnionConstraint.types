@@ -48,8 +48,8 @@ function f<T extends Item, U extends Item>(item: T, box: { item: T }, maybe: T |
 >test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1)
 
     const inferred = item.test()
->inferred : Item
->item.test() : Item
+>inferred : T
+>item.test() : T
 >item.test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1)
 >item : Item
 >test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1)
@@ -102,8 +102,8 @@ function f<T extends Item, U extends Item>(item: T, box: { item: T }, maybe: T |
 >only1 : (this: Item1) => void
 
         const refined = item.test()
->refined : Item1
->item.test() : Item1
+>refined : T & Item1
+>item.test() : T & Item1
 >item.test : <T_1 extends Item>(this: T_1) => T_1
 >item : Item1
 >test : <T_1 extends Item>(this: T_1) => T_1
@@ -116,8 +116,8 @@ function f<T extends Item, U extends Item>(item: T, box: { item: T }, maybe: T |
 >test : <T_1 extends Item>(this: T_1) => T_1
 
         const generic1 = item.gen1()
->generic1 : Item1
->item.gen1() : Item1
+>generic1 : T & Item1
+>item.gen1() : T & Item1
 >item.gen1 : <U_1 extends Item1>(this: U_1) => U_1
 >item : Item1
 >gen1 : <U_1 extends Item1>(this: U_1) => U_1

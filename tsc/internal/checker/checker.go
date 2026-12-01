@@ -47,8 +47,9 @@ const (
 	CheckModeRestBindingElement   CheckMode = 1 << 5 // Checking a type that is going to be used to determine the type of a rest binding element
 	//   e.g. in `const { a, ...rest } = foo`, when checking the type of `foo` to determine the type of `rest`,
 	//   we need to preserve generic types instead of substituting them for constraints
-	CheckModeTypeOnly   CheckMode = 1 << 6 // Called from getTypeOfExpression, diagnostics may be omitted
-	CheckModeForceTuple CheckMode = 1 << 7
+	CheckModeTypeOnly     CheckMode = 1 << 6 // Called from getTypeOfExpression, diagnostics may be omitted
+	CheckModeForceTuple   CheckMode = 1 << 7
+	CheckModeThisArgument CheckMode = 1 << 8 // Checking a call receiver as the argument for the signature's `this` parameter
 )
 
 type TypeSystemEntity any
@@ -9527,7 +9528,9 @@ func (c *Checker) isSignatureApplicable(node *ast.Node, args []*ast.Node, signat
 		// If the signature's 'this' type is voidType, then the check is skipped -- anything is compatible.
 		// If the expression is a new expression or super call expression, then the check is skipped.
 		thisArgumentNode := c.getThisArgumentOfCall(node)
-		thisArgumentType := c.getThisArgumentType(thisArgumentNode)
+		// The receiver is checked against its constraint for the member lookup. When the 'this' type is
+		// generic, the receiver's own generic type has to be kept so it can relate to that type.
+		thisArgumentType := c.getThisArgumentType(thisArgumentNode, core.IfElse(c.isGenericType(thisType), CheckModeThisArgument, CheckModeNormal))
 		var errorNode *ast.Node
 		if reportErrors {
 			errorNode = thisArgumentNode
@@ -9628,11 +9631,14 @@ func (c *Checker) getThisArgumentOfCall(node *ast.Node) *ast.Node {
 	return nil
 }
 
-func (c *Checker) getThisArgumentType(node *ast.Node) *Type {
+func (c *Checker) getThisArgumentType(node *ast.Node, checkMode CheckMode) *Type {
 	if node == nil {
 		return c.voidType
 	}
-	thisArgumentType := c.checkExpression(node)
+	if !ast.IsIdentifier(node) && !ast.IsAccessExpression(node) {
+		checkMode = CheckModeNormal
+	}
+	thisArgumentType := c.checkExpressionEx(node, checkMode)
 	switch {
 	case ast.IsOptionalChainRoot(node.Parent):
 		return c.GetNonNullableType(thisArgumentType)
@@ -9739,7 +9745,7 @@ func (c *Checker) inferTypeArguments(node *ast.Node, signature *Signature, args 
 	thisType := c.getThisTypeOfSignature(signature)
 	if thisType != nil && c.couldContainTypeVariables(thisType) {
 		thisArgumentNode := c.getThisArgumentOfCall(node)
-		c.inferTypes(context.inferences, c.getThisArgumentType(thisArgumentNode), thisType, InferencePriorityNone, false)
+		c.inferTypes(context.inferences, c.getThisArgumentType(thisArgumentNode, CheckModeThisArgument), thisType, InferencePriorityNone, false)
 	}
 	for i := range argCount {
 		arg := args[i]
@@ -11395,6 +11401,7 @@ func (c *Checker) checkIdentifier(node *ast.Node, checkMode CheckMode) *Type {
 	if declaration == nil {
 		return t
 	}
+	declaredType := t
 	t = c.getNarrowableTypeForReference(t, node, checkMode)
 	// The declaration container is the innermost function that encloses the declaration of the variable
 	// or parameter. The flow container is the innermost function starting with which we analyze the control
@@ -11471,7 +11478,7 @@ func (c *Checker) checkIdentifier(node *ast.Node, checkMode CheckMode) *Type {
 		// Identifier is target of a compound assignment
 		return c.getBaseTypeOfLiteralType(flowType)
 	}
-	return flowType
+	return c.getReferenceResultType(declaredType, t, flowType, checkMode)
 }
 
 func (c *Checker) isSameScopedBindingElement(node *ast.Node, declaration *ast.Node) bool {
@@ -11678,6 +11685,7 @@ func (c *Checker) getFlowTypeOfAccessExpression(node *ast.Node, prop *ast.Symbol
 	if propType == c.autoType {
 		return c.getFlowTypeOfProperty(node, prop)
 	}
+	declaredType := propType
 	propType = c.getNarrowableTypeForReference(propType, node, checkMode)
 	// If strict null checks and strict property initialization checks are enabled, if we have
 	// a this.xxx property access, if the property is an instance property without an initializer,
@@ -11708,7 +11716,7 @@ func (c *Checker) getFlowTypeOfAccessExpression(node *ast.Node, prop *ast.Symbol
 	if assignmentKind != AssignmentKindNone {
 		return c.getBaseTypeOfLiteralType(flowType)
 	}
-	return flowType
+	return c.getReferenceResultType(declaredType, propType, flowType, checkMode)
 }
 
 func (c *Checker) getControlFlowContainer(node *ast.Node) *ast.Node {
@@ -32635,6 +32643,24 @@ func (c *Checker) getNarrowableTypeForReference(t *Type, reference *ast.Node, ch
 		return c.mapType(t, c.getBaseConstraintOrType)
 	}
 	return t
+}
+
+// A receiver supplies both the object for member lookup and the value passed as this.
+// Flow analysis uses the constraint for lookup, but the value still satisfies its declared type.
+func (c *Checker) getReferenceResultType(declared, narrowable, flow *Type, mode CheckMode) *Type {
+	if mode&CheckModeThisArgument == 0 || declared == narrowable {
+		return flow
+	}
+	if c.isNoInferType(declared) {
+		declared = declared.AsSubstitutionType().baseType
+		if declared == narrowable {
+			return flow
+		}
+	}
+	if flow == narrowable {
+		return declared
+	}
+	return c.getIntersectionType([]*Type{declared, flow})
 }
 
 func (c *Checker) isConstraintPosition(t *Type, node *ast.Node) bool {
