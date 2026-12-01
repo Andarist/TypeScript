@@ -1,0 +1,126 @@
+//// [tests/cases/compiler/thisArgumentGenericUnionConstraint.ts] ////
+
+=== thisArgumentGenericUnionConstraint.ts ===
+class Base {
+>Base : Base
+
+    test<T extends Item>(this: T) { return this }
+>test : <T extends Item>(this: T) => T
+>this : T
+>this : T
+
+    gen1<U extends Item1>(this: U) { return this }
+>gen1 : <U extends Item1>(this: U) => U
+>this : U
+>this : U
+
+    only1(this: Item1) {}
+>only1 : (this: Item1) => void
+>this : Item1
+}
+class Item1 extends Base { readonly kind = 1 }
+>Item1 : Item1
+>Base : Base
+>kind : 1
+>1 : 1
+
+class Item2 extends Base { readonly kind = 2 }
+>Item2 : Item2
+>Base : Base
+>kind : 2
+>2 : 2
+
+type Item = Item1 | Item2
+>Item : Item
+
+function f<T extends Item, U extends Item>(item: T, box: { item: T }, maybe: T | undefined) {
+>f : <T extends Item, U extends Item>(item: T, box: { item: T; }, maybe: T | undefined) => void
+>item : T
+>box : { item: T; }
+>item : T
+>maybe : T | undefined
+
+    const explicit: T = item.test<T>()
+>explicit : T
+>item.test<T>() : T
+>item.test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1)
+>item : Item
+>test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1)
+
+    const inferred = item.test()
+>inferred : Item
+>item.test() : Item
+>item.test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1)
+>item : Item
+>test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1)
+
+    const optional = maybe?.test<T>()
+>optional : T | undefined
+>maybe?.test<T>() : T | undefined
+>maybe?.test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1) | undefined
+>maybe : Item | undefined
+>test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1) | undefined
+
+    const nested: T = box.item.test<T>()
+>nested : T
+>box.item.test<T>() : T
+>box.item.test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1)
+>box.item : Item
+>box : { item: T; }
+>item : Item
+>test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1)
+
+    item.only1() // error
+>item.only1() : void
+>item.only1 : ((this: Item1) => void) | ((this: Item1) => void)
+>item : Item
+>only1 : ((this: Item1) => void) | ((this: Item1) => void)
+
+    item.test<Item2>() // error
+>item.test<Item2>() : Item2
+>item.test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1)
+>item : Item
+>test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1)
+
+    item.test<U>() // error
+>item.test<U>() : U
+>item.test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1)
+>item : Item
+>test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1)
+
+    if (item.kind === 1) {
+>item.kind === 1 : boolean
+>item.kind : 1 | 2
+>item : Item
+>kind : 1 | 2
+>1 : 1
+
+        item.only1()
+>item.only1() : void
+>item.only1 : (this: Item1) => void
+>item : Item1
+>only1 : (this: Item1) => void
+
+        const refined = item.test()
+>refined : Item1
+>item.test() : Item1
+>item.test : <T_1 extends Item>(this: T_1) => T_1
+>item : Item1
+>test : <T_1 extends Item>(this: T_1) => T_1
+
+        const refinedExplicit: T = item.test<T>()
+>refinedExplicit : T
+>item.test<T>() : T
+>item.test : <T_1 extends Item>(this: T_1) => T_1
+>item : Item1
+>test : <T_1 extends Item>(this: T_1) => T_1
+
+        const generic1 = item.gen1()
+>generic1 : Item1
+>item.gen1() : Item1
+>item.gen1 : <U_1 extends Item1>(this: U_1) => U_1
+>item : Item1
+>gen1 : <U_1 extends Item1>(this: U_1) => U_1
+    }
+}
+

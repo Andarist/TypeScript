@@ -1,0 +1,136 @@
+//// [tests/cases/compiler/thisArgumentGenericUnionConstraint.ts] ////
+
+=== thisArgumentGenericUnionConstraint.ts ===
+class Base {
+>Base : Symbol(Base, Decl(thisArgumentGenericUnionConstraint.ts, 0, 0))
+
+    test<T extends Item>(this: T) { return this }
+>test : Symbol(Base.test, Decl(thisArgumentGenericUnionConstraint.ts, 0, 12))
+>T : Symbol(T, Decl(thisArgumentGenericUnionConstraint.ts, 1, 9))
+>Item : Symbol(Item, Decl(thisArgumentGenericUnionConstraint.ts, 6, 46))
+>this : Symbol(this, Decl(thisArgumentGenericUnionConstraint.ts, 1, 25))
+>T : Symbol(T, Decl(thisArgumentGenericUnionConstraint.ts, 1, 9))
+>this : Symbol(this, Decl(thisArgumentGenericUnionConstraint.ts, 1, 25))
+
+    gen1<U extends Item1>(this: U) { return this }
+>gen1 : Symbol(Base.gen1, Decl(thisArgumentGenericUnionConstraint.ts, 1, 49))
+>U : Symbol(U, Decl(thisArgumentGenericUnionConstraint.ts, 2, 9))
+>Item1 : Symbol(Item1, Decl(thisArgumentGenericUnionConstraint.ts, 4, 1))
+>this : Symbol(this, Decl(thisArgumentGenericUnionConstraint.ts, 2, 26))
+>U : Symbol(U, Decl(thisArgumentGenericUnionConstraint.ts, 2, 9))
+>this : Symbol(this, Decl(thisArgumentGenericUnionConstraint.ts, 2, 26))
+
+    only1(this: Item1) {}
+>only1 : Symbol(Base.only1, Decl(thisArgumentGenericUnionConstraint.ts, 2, 50))
+>this : Symbol(this, Decl(thisArgumentGenericUnionConstraint.ts, 3, 10))
+>Item1 : Symbol(Item1, Decl(thisArgumentGenericUnionConstraint.ts, 4, 1))
+}
+class Item1 extends Base { readonly kind = 1 }
+>Item1 : Symbol(Item1, Decl(thisArgumentGenericUnionConstraint.ts, 4, 1))
+>Base : Symbol(Base, Decl(thisArgumentGenericUnionConstraint.ts, 0, 0))
+>kind : Symbol(Item1.kind, Decl(thisArgumentGenericUnionConstraint.ts, 5, 26))
+
+class Item2 extends Base { readonly kind = 2 }
+>Item2 : Symbol(Item2, Decl(thisArgumentGenericUnionConstraint.ts, 5, 46))
+>Base : Symbol(Base, Decl(thisArgumentGenericUnionConstraint.ts, 0, 0))
+>kind : Symbol(Item2.kind, Decl(thisArgumentGenericUnionConstraint.ts, 6, 26))
+
+type Item = Item1 | Item2
+>Item : Symbol(Item, Decl(thisArgumentGenericUnionConstraint.ts, 6, 46))
+>Item1 : Symbol(Item1, Decl(thisArgumentGenericUnionConstraint.ts, 4, 1))
+>Item2 : Symbol(Item2, Decl(thisArgumentGenericUnionConstraint.ts, 5, 46))
+
+function f<T extends Item, U extends Item>(item: T, box: { item: T }, maybe: T | undefined) {
+>f : Symbol(f, Decl(thisArgumentGenericUnionConstraint.ts, 7, 25))
+>T : Symbol(T, Decl(thisArgumentGenericUnionConstraint.ts, 9, 11))
+>Item : Symbol(Item, Decl(thisArgumentGenericUnionConstraint.ts, 6, 46))
+>U : Symbol(U, Decl(thisArgumentGenericUnionConstraint.ts, 9, 26))
+>Item : Symbol(Item, Decl(thisArgumentGenericUnionConstraint.ts, 6, 46))
+>item : Symbol(item, Decl(thisArgumentGenericUnionConstraint.ts, 9, 43))
+>T : Symbol(T, Decl(thisArgumentGenericUnionConstraint.ts, 9, 11))
+>box : Symbol(box, Decl(thisArgumentGenericUnionConstraint.ts, 9, 51))
+>item : Symbol(item, Decl(thisArgumentGenericUnionConstraint.ts, 9, 58))
+>T : Symbol(T, Decl(thisArgumentGenericUnionConstraint.ts, 9, 11))
+>maybe : Symbol(maybe, Decl(thisArgumentGenericUnionConstraint.ts, 9, 69))
+>T : Symbol(T, Decl(thisArgumentGenericUnionConstraint.ts, 9, 11))
+
+    const explicit: T = item.test<T>()
+>explicit : Symbol(explicit, Decl(thisArgumentGenericUnionConstraint.ts, 10, 9))
+>T : Symbol(T, Decl(thisArgumentGenericUnionConstraint.ts, 9, 11))
+>item.test : Symbol(Base.test, Decl(thisArgumentGenericUnionConstraint.ts, 0, 12))
+>item : Symbol(item, Decl(thisArgumentGenericUnionConstraint.ts, 9, 43))
+>test : Symbol(Base.test, Decl(thisArgumentGenericUnionConstraint.ts, 0, 12))
+>T : Symbol(T, Decl(thisArgumentGenericUnionConstraint.ts, 9, 11))
+
+    const inferred = item.test()
+>inferred : Symbol(inferred, Decl(thisArgumentGenericUnionConstraint.ts, 11, 9))
+>item.test : Symbol(Base.test, Decl(thisArgumentGenericUnionConstraint.ts, 0, 12))
+>item : Symbol(item, Decl(thisArgumentGenericUnionConstraint.ts, 9, 43))
+>test : Symbol(Base.test, Decl(thisArgumentGenericUnionConstraint.ts, 0, 12))
+
+    const optional = maybe?.test<T>()
+>optional : Symbol(optional, Decl(thisArgumentGenericUnionConstraint.ts, 12, 9))
+>maybe?.test : Symbol(Base.test, Decl(thisArgumentGenericUnionConstraint.ts, 0, 12))
+>maybe : Symbol(maybe, Decl(thisArgumentGenericUnionConstraint.ts, 9, 69))
+>test : Symbol(Base.test, Decl(thisArgumentGenericUnionConstraint.ts, 0, 12))
+>T : Symbol(T, Decl(thisArgumentGenericUnionConstraint.ts, 9, 11))
+
+    const nested: T = box.item.test<T>()
+>nested : Symbol(nested, Decl(thisArgumentGenericUnionConstraint.ts, 13, 9))
+>T : Symbol(T, Decl(thisArgumentGenericUnionConstraint.ts, 9, 11))
+>box.item.test : Symbol(Base.test, Decl(thisArgumentGenericUnionConstraint.ts, 0, 12))
+>box.item : Symbol(item, Decl(thisArgumentGenericUnionConstraint.ts, 9, 58))
+>box : Symbol(box, Decl(thisArgumentGenericUnionConstraint.ts, 9, 51))
+>item : Symbol(item, Decl(thisArgumentGenericUnionConstraint.ts, 9, 58))
+>test : Symbol(Base.test, Decl(thisArgumentGenericUnionConstraint.ts, 0, 12))
+>T : Symbol(T, Decl(thisArgumentGenericUnionConstraint.ts, 9, 11))
+
+    item.only1() // error
+>item.only1 : Symbol(Base.only1, Decl(thisArgumentGenericUnionConstraint.ts, 2, 50))
+>item : Symbol(item, Decl(thisArgumentGenericUnionConstraint.ts, 9, 43))
+>only1 : Symbol(Base.only1, Decl(thisArgumentGenericUnionConstraint.ts, 2, 50))
+
+    item.test<Item2>() // error
+>item.test : Symbol(Base.test, Decl(thisArgumentGenericUnionConstraint.ts, 0, 12))
+>item : Symbol(item, Decl(thisArgumentGenericUnionConstraint.ts, 9, 43))
+>test : Symbol(Base.test, Decl(thisArgumentGenericUnionConstraint.ts, 0, 12))
+>Item2 : Symbol(Item2, Decl(thisArgumentGenericUnionConstraint.ts, 5, 46))
+
+    item.test<U>() // error
+>item.test : Symbol(Base.test, Decl(thisArgumentGenericUnionConstraint.ts, 0, 12))
+>item : Symbol(item, Decl(thisArgumentGenericUnionConstraint.ts, 9, 43))
+>test : Symbol(Base.test, Decl(thisArgumentGenericUnionConstraint.ts, 0, 12))
+>U : Symbol(U, Decl(thisArgumentGenericUnionConstraint.ts, 9, 26))
+
+    if (item.kind === 1) {
+>item.kind : Symbol(kind, Decl(thisArgumentGenericUnionConstraint.ts, 5, 26), Decl(thisArgumentGenericUnionConstraint.ts, 6, 26))
+>item : Symbol(item, Decl(thisArgumentGenericUnionConstraint.ts, 9, 43))
+>kind : Symbol(kind, Decl(thisArgumentGenericUnionConstraint.ts, 5, 26), Decl(thisArgumentGenericUnionConstraint.ts, 6, 26))
+
+        item.only1()
+>item.only1 : Symbol(Base.only1, Decl(thisArgumentGenericUnionConstraint.ts, 2, 50))
+>item : Symbol(item, Decl(thisArgumentGenericUnionConstraint.ts, 9, 43))
+>only1 : Symbol(Base.only1, Decl(thisArgumentGenericUnionConstraint.ts, 2, 50))
+
+        const refined = item.test()
+>refined : Symbol(refined, Decl(thisArgumentGenericUnionConstraint.ts, 19, 13))
+>item.test : Symbol(Base.test, Decl(thisArgumentGenericUnionConstraint.ts, 0, 12))
+>item : Symbol(item, Decl(thisArgumentGenericUnionConstraint.ts, 9, 43))
+>test : Symbol(Base.test, Decl(thisArgumentGenericUnionConstraint.ts, 0, 12))
+
+        const refinedExplicit: T = item.test<T>()
+>refinedExplicit : Symbol(refinedExplicit, Decl(thisArgumentGenericUnionConstraint.ts, 20, 13))
+>T : Symbol(T, Decl(thisArgumentGenericUnionConstraint.ts, 9, 11))
+>item.test : Symbol(Base.test, Decl(thisArgumentGenericUnionConstraint.ts, 0, 12))
+>item : Symbol(item, Decl(thisArgumentGenericUnionConstraint.ts, 9, 43))
+>test : Symbol(Base.test, Decl(thisArgumentGenericUnionConstraint.ts, 0, 12))
+>T : Symbol(T, Decl(thisArgumentGenericUnionConstraint.ts, 9, 11))
+
+        const generic1 = item.gen1()
+>generic1 : Symbol(generic1, Decl(thisArgumentGenericUnionConstraint.ts, 21, 13))
+>item.gen1 : Symbol(Base.gen1, Decl(thisArgumentGenericUnionConstraint.ts, 1, 49))
+>item : Symbol(item, Decl(thisArgumentGenericUnionConstraint.ts, 9, 43))
+>gen1 : Symbol(Base.gen1, Decl(thisArgumentGenericUnionConstraint.ts, 1, 49))
+    }
+}
+

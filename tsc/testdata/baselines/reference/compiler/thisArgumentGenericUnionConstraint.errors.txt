@@ -1,0 +1,87 @@
+thisArgumentGenericUnionConstraint.ts(11,25): error TS2684: The 'this' context of type 'Item' is not assignable to method's 'this' of type 'T'.
+  'Item' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+    Type 'Item1' is not assignable to type 'T'.
+      'Item1' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+thisArgumentGenericUnionConstraint.ts(13,22): error TS2684: The 'this' context of type 'Item' is not assignable to method's 'this' of type 'T'.
+  'Item' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+    Type 'Item1' is not assignable to type 'T'.
+      'Item1' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+thisArgumentGenericUnionConstraint.ts(14,23): error TS2684: The 'this' context of type 'Item' is not assignable to method's 'this' of type 'T'.
+  'Item' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+    Type 'Item1' is not assignable to type 'T'.
+      'Item1' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+thisArgumentGenericUnionConstraint.ts(15,5): error TS2684: The 'this' context of type 'Item' is not assignable to method's 'this' of type 'Item1'.
+  Type 'Item2' is not assignable to type 'Item1'.
+    Types of property 'kind' are incompatible.
+      Type '2' is not assignable to type '1'.
+thisArgumentGenericUnionConstraint.ts(16,5): error TS2684: The 'this' context of type 'Item' is not assignable to method's 'this' of type 'Item2'.
+  Type 'Item1' is not assignable to type 'Item2'.
+    Types of property 'kind' are incompatible.
+      Type '1' is not assignable to type '2'.
+thisArgumentGenericUnionConstraint.ts(17,5): error TS2684: The 'this' context of type 'Item' is not assignable to method's 'this' of type 'U'.
+  'Item' is assignable to the constraint of type 'U', but 'U' could be instantiated with a different subtype of constraint 'Item'.
+    Type 'Item1' is not assignable to type 'U'.
+      'Item1' is assignable to the constraint of type 'U', but 'U' could be instantiated with a different subtype of constraint 'Item'.
+thisArgumentGenericUnionConstraint.ts(21,36): error TS2684: The 'this' context of type 'Item1' is not assignable to method's 'this' of type 'T'.
+  'Item1' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+
+
+==== thisArgumentGenericUnionConstraint.ts (7 errors) ====
+    class Base {
+        test<T extends Item>(this: T) { return this }
+        gen1<U extends Item1>(this: U) { return this }
+        only1(this: Item1) {}
+    }
+    class Item1 extends Base { readonly kind = 1 }
+    class Item2 extends Base { readonly kind = 2 }
+    type Item = Item1 | Item2
+    
+    function f<T extends Item, U extends Item>(item: T, box: { item: T }, maybe: T | undefined) {
+        const explicit: T = item.test<T>()
+                            ~~~~
+!!! error TS2684: The 'this' context of type 'Item' is not assignable to method's 'this' of type 'T'.
+!!! error TS2684:   'Item' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+!!! error TS2684:     Type 'Item1' is not assignable to type 'T'.
+!!! error TS2684:       'Item1' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+        const inferred = item.test()
+        const optional = maybe?.test<T>()
+                         ~~~~~
+!!! error TS2684: The 'this' context of type 'Item' is not assignable to method's 'this' of type 'T'.
+!!! error TS2684:   'Item' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+!!! error TS2684:     Type 'Item1' is not assignable to type 'T'.
+!!! error TS2684:       'Item1' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+        const nested: T = box.item.test<T>()
+                          ~~~~~~~~
+!!! error TS2684: The 'this' context of type 'Item' is not assignable to method's 'this' of type 'T'.
+!!! error TS2684:   'Item' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+!!! error TS2684:     Type 'Item1' is not assignable to type 'T'.
+!!! error TS2684:       'Item1' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+        item.only1() // error
+        ~~~~
+!!! error TS2684: The 'this' context of type 'Item' is not assignable to method's 'this' of type 'Item1'.
+!!! error TS2684:   Type 'Item2' is not assignable to type 'Item1'.
+!!! error TS2684:     Types of property 'kind' are incompatible.
+!!! error TS2684:       Type '2' is not assignable to type '1'.
+        item.test<Item2>() // error
+        ~~~~
+!!! error TS2684: The 'this' context of type 'Item' is not assignable to method's 'this' of type 'Item2'.
+!!! error TS2684:   Type 'Item1' is not assignable to type 'Item2'.
+!!! error TS2684:     Types of property 'kind' are incompatible.
+!!! error TS2684:       Type '1' is not assignable to type '2'.
+        item.test<U>() // error
+        ~~~~
+!!! error TS2684: The 'this' context of type 'Item' is not assignable to method's 'this' of type 'U'.
+!!! error TS2684:   'Item' is assignable to the constraint of type 'U', but 'U' could be instantiated with a different subtype of constraint 'Item'.
+!!! error TS2684:     Type 'Item1' is not assignable to type 'U'.
+!!! error TS2684:       'Item1' is assignable to the constraint of type 'U', but 'U' could be instantiated with a different subtype of constraint 'Item'.
+        if (item.kind === 1) {
+            item.only1()
+            const refined = item.test()
+            const refinedExplicit: T = item.test<T>()
+                                       ~~~~
+!!! error TS2684: The 'this' context of type 'Item1' is not assignable to method's 'this' of type 'T'.
+!!! error TS2684:   'Item1' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+            const generic1 = item.gen1()
+        }
+    }
+    
