@@ -1,0 +1,143 @@
+//// [tests/cases/compiler/unionConstraintThisMembers.ts] ////
+
+=== unionConstraintThisMembers.ts ===
+class Base {
+>Base : Symbol(Base, Decl(unionConstraintThisMembers.ts, 0, 0))
+
+    clone(): this { return this }
+>clone : Symbol(Base.clone, Decl(unionConstraintThisMembers.ts, 0, 12))
+>this : Symbol(Base, Decl(unionConstraintThisMembers.ts, 0, 0))
+
+    self = this
+>self : Symbol(Base.self, Decl(unionConstraintThisMembers.ts, 1, 33))
+>this : Symbol(Base, Decl(unionConstraintThisMembers.ts, 0, 0))
+}
+class Item1 extends Base { readonly kind = 1; put(other: this) { other.only1() } only1() {} }
+>Item1 : Symbol(Item1, Decl(unionConstraintThisMembers.ts, 3, 1))
+>Base : Symbol(Base, Decl(unionConstraintThisMembers.ts, 0, 0))
+>kind : Symbol(Item1.kind, Decl(unionConstraintThisMembers.ts, 4, 26))
+>put : Symbol(Item1.put, Decl(unionConstraintThisMembers.ts, 4, 45))
+>other : Symbol(other, Decl(unionConstraintThisMembers.ts, 4, 50))
+>other.only1 : Symbol(Item1.only1, Decl(unionConstraintThisMembers.ts, 4, 80))
+>other : Symbol(other, Decl(unionConstraintThisMembers.ts, 4, 50))
+>only1 : Symbol(Item1.only1, Decl(unionConstraintThisMembers.ts, 4, 80))
+>only1 : Symbol(Item1.only1, Decl(unionConstraintThisMembers.ts, 4, 80))
+
+class Item2 extends Base { readonly kind = 2; put(other: this) { other.only2() } only2() {} }
+>Item2 : Symbol(Item2, Decl(unionConstraintThisMembers.ts, 4, 93))
+>Base : Symbol(Base, Decl(unionConstraintThisMembers.ts, 0, 0))
+>kind : Symbol(Item2.kind, Decl(unionConstraintThisMembers.ts, 5, 26))
+>put : Symbol(Item2.put, Decl(unionConstraintThisMembers.ts, 5, 45))
+>other : Symbol(other, Decl(unionConstraintThisMembers.ts, 5, 50))
+>other.only2 : Symbol(Item2.only2, Decl(unionConstraintThisMembers.ts, 5, 80))
+>other : Symbol(other, Decl(unionConstraintThisMembers.ts, 5, 50))
+>only2 : Symbol(Item2.only2, Decl(unionConstraintThisMembers.ts, 5, 80))
+>only2 : Symbol(Item2.only2, Decl(unionConstraintThisMembers.ts, 5, 80))
+
+type Item = Item1 | Item2
+>Item : Symbol(Item, Decl(unionConstraintThisMembers.ts, 5, 93))
+>Item1 : Symbol(Item1, Decl(unionConstraintThisMembers.ts, 3, 1))
+>Item2 : Symbol(Item2, Decl(unionConstraintThisMembers.ts, 4, 93))
+
+function f<T extends Item>(item: T, box: { item: T }, maybe: T | undefined) {
+>f : Symbol(f, Decl(unionConstraintThisMembers.ts, 6, 25))
+>T : Symbol(T, Decl(unionConstraintThisMembers.ts, 8, 11))
+>Item : Symbol(Item, Decl(unionConstraintThisMembers.ts, 5, 93))
+>item : Symbol(item, Decl(unionConstraintThisMembers.ts, 8, 27))
+>T : Symbol(T, Decl(unionConstraintThisMembers.ts, 8, 11))
+>box : Symbol(box, Decl(unionConstraintThisMembers.ts, 8, 35))
+>item : Symbol(item, Decl(unionConstraintThisMembers.ts, 8, 42))
+>T : Symbol(T, Decl(unionConstraintThisMembers.ts, 8, 11))
+>maybe : Symbol(maybe, Decl(unionConstraintThisMembers.ts, 8, 53))
+>T : Symbol(T, Decl(unionConstraintThisMembers.ts, 8, 11))
+
+    const clone: T = item.clone()
+>clone : Symbol(clone, Decl(unionConstraintThisMembers.ts, 9, 9))
+>T : Symbol(T, Decl(unionConstraintThisMembers.ts, 8, 11))
+>item.clone : Symbol(Base.clone, Decl(unionConstraintThisMembers.ts, 0, 12))
+>item : Symbol(item, Decl(unionConstraintThisMembers.ts, 8, 27))
+>clone : Symbol(Base.clone, Decl(unionConstraintThisMembers.ts, 0, 12))
+
+    const parenthesized: T = (item).clone()
+>parenthesized : Symbol(parenthesized, Decl(unionConstraintThisMembers.ts, 10, 9))
+>T : Symbol(T, Decl(unionConstraintThisMembers.ts, 8, 11))
+>(item).clone : Symbol(Base.clone, Decl(unionConstraintThisMembers.ts, 0, 12))
+>item : Symbol(item, Decl(unionConstraintThisMembers.ts, 8, 27))
+>clone : Symbol(Base.clone, Decl(unionConstraintThisMembers.ts, 0, 12))
+
+    const element: T = item["clone"]()
+>element : Symbol(element, Decl(unionConstraintThisMembers.ts, 11, 9))
+>T : Symbol(T, Decl(unionConstraintThisMembers.ts, 8, 11))
+>item : Symbol(item, Decl(unionConstraintThisMembers.ts, 8, 27))
+>"clone" : Symbol(Base.clone, Decl(unionConstraintThisMembers.ts, 0, 12))
+
+    const nested: T = box.item.clone()
+>nested : Symbol(nested, Decl(unionConstraintThisMembers.ts, 12, 9))
+>T : Symbol(T, Decl(unionConstraintThisMembers.ts, 8, 11))
+>box.item.clone : Symbol(Base.clone, Decl(unionConstraintThisMembers.ts, 0, 12))
+>box.item : Symbol(item, Decl(unionConstraintThisMembers.ts, 8, 42))
+>box : Symbol(box, Decl(unionConstraintThisMembers.ts, 8, 35))
+>item : Symbol(item, Decl(unionConstraintThisMembers.ts, 8, 42))
+>clone : Symbol(Base.clone, Decl(unionConstraintThisMembers.ts, 0, 12))
+
+    const self: T = item.self
+>self : Symbol(self, Decl(unionConstraintThisMembers.ts, 13, 9))
+>T : Symbol(T, Decl(unionConstraintThisMembers.ts, 8, 11))
+>item.self : Symbol(Base.self, Decl(unionConstraintThisMembers.ts, 1, 33))
+>item : Symbol(item, Decl(unionConstraintThisMembers.ts, 8, 27))
+>self : Symbol(Base.self, Decl(unionConstraintThisMembers.ts, 1, 33))
+
+    const optional: T | undefined = maybe?.clone()
+>optional : Symbol(optional, Decl(unionConstraintThisMembers.ts, 14, 9))
+>T : Symbol(T, Decl(unionConstraintThisMembers.ts, 8, 11))
+>maybe?.clone : Symbol(Base.clone, Decl(unionConstraintThisMembers.ts, 0, 12))
+>maybe : Symbol(maybe, Decl(unionConstraintThisMembers.ts, 8, 53))
+>clone : Symbol(Base.clone, Decl(unionConstraintThisMembers.ts, 0, 12))
+
+    if (item.kind === 1) {
+>item.kind : Symbol(kind, Decl(unionConstraintThisMembers.ts, 4, 26), Decl(unionConstraintThisMembers.ts, 5, 26))
+>item : Symbol(item, Decl(unionConstraintThisMembers.ts, 8, 27))
+>kind : Symbol(kind, Decl(unionConstraintThisMembers.ts, 4, 26), Decl(unionConstraintThisMembers.ts, 5, 26))
+
+        const refinedClone = item.clone()
+>refinedClone : Symbol(refinedClone, Decl(unionConstraintThisMembers.ts, 16, 13))
+>item.clone : Symbol(Base.clone, Decl(unionConstraintThisMembers.ts, 0, 12))
+>item : Symbol(item, Decl(unionConstraintThisMembers.ts, 8, 27))
+>clone : Symbol(Base.clone, Decl(unionConstraintThisMembers.ts, 0, 12))
+
+        const refinedSelf = item.self
+>refinedSelf : Symbol(refinedSelf, Decl(unionConstraintThisMembers.ts, 17, 13))
+>item.self : Symbol(Base.self, Decl(unionConstraintThisMembers.ts, 1, 33))
+>item : Symbol(item, Decl(unionConstraintThisMembers.ts, 8, 27))
+>self : Symbol(Base.self, Decl(unionConstraintThisMembers.ts, 1, 33))
+
+        const kind: 1 = item.kind
+>kind : Symbol(kind, Decl(unionConstraintThisMembers.ts, 18, 13))
+>item.kind : Symbol(Item1.kind, Decl(unionConstraintThisMembers.ts, 4, 26))
+>item : Symbol(item, Decl(unionConstraintThisMembers.ts, 8, 27))
+>kind : Symbol(Item1.kind, Decl(unionConstraintThisMembers.ts, 4, 26))
+    }
+}
+
+function pair<T extends Item>(x: T, y: T) {
+>pair : Symbol(pair, Decl(unionConstraintThisMembers.ts, 20, 1))
+>T : Symbol(T, Decl(unionConstraintThisMembers.ts, 22, 14))
+>Item : Symbol(Item, Decl(unionConstraintThisMembers.ts, 5, 93))
+>x : Symbol(x, Decl(unionConstraintThisMembers.ts, 22, 30))
+>T : Symbol(T, Decl(unionConstraintThisMembers.ts, 22, 14))
+>y : Symbol(y, Decl(unionConstraintThisMembers.ts, 22, 35))
+>T : Symbol(T, Decl(unionConstraintThisMembers.ts, 22, 14))
+
+    x.put(y) // error
+>x.put : Symbol(put, Decl(unionConstraintThisMembers.ts, 4, 45), Decl(unionConstraintThisMembers.ts, 5, 45))
+>x : Symbol(x, Decl(unionConstraintThisMembers.ts, 22, 30))
+>put : Symbol(put, Decl(unionConstraintThisMembers.ts, 4, 45), Decl(unionConstraintThisMembers.ts, 5, 45))
+>y : Symbol(y, Decl(unionConstraintThisMembers.ts, 22, 35))
+
+    ;(x).put(y) // error
+>(x).put : Symbol(put, Decl(unionConstraintThisMembers.ts, 4, 45), Decl(unionConstraintThisMembers.ts, 5, 45))
+>x : Symbol(x, Decl(unionConstraintThisMembers.ts, 22, 30))
+>put : Symbol(put, Decl(unionConstraintThisMembers.ts, 4, 45), Decl(unionConstraintThisMembers.ts, 5, 45))
+>y : Symbol(y, Decl(unionConstraintThisMembers.ts, 22, 35))
+}
+

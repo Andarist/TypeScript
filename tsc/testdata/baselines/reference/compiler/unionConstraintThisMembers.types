@@ -1,0 +1,143 @@
+//// [tests/cases/compiler/unionConstraintThisMembers.ts] ////
+
+=== unionConstraintThisMembers.ts ===
+class Base {
+>Base : Base
+
+    clone(): this { return this }
+>clone : () => this
+>this : this
+
+    self = this
+>self : this
+>this : this
+}
+class Item1 extends Base { readonly kind = 1; put(other: this) { other.only1() } only1() {} }
+>Item1 : Item1
+>Base : Base
+>kind : 1
+>1 : 1
+>put : (other: this) => void
+>other : this
+>other.only1() : void
+>other.only1 : () => void
+>other : this
+>only1 : () => void
+>only1 : () => void
+
+class Item2 extends Base { readonly kind = 2; put(other: this) { other.only2() } only2() {} }
+>Item2 : Item2
+>Base : Base
+>kind : 2
+>2 : 2
+>put : (other: this) => void
+>other : this
+>other.only2() : void
+>other.only2 : () => void
+>other : this
+>only2 : () => void
+>only2 : () => void
+
+type Item = Item1 | Item2
+>Item : Item
+
+function f<T extends Item>(item: T, box: { item: T }, maybe: T | undefined) {
+>f : <T extends Item>(item: T, box: { item: T; }, maybe: T | undefined) => void
+>item : T
+>box : { item: T; }
+>item : T
+>maybe : T | undefined
+
+    const clone: T = item.clone()
+>clone : T
+>item.clone() : Item1 | Item2
+>item.clone : (() => Item1) | (() => Item2)
+>item : Item
+>clone : (() => Item1) | (() => Item2)
+
+    const parenthesized: T = (item).clone()
+>parenthesized : T
+>(item).clone() : Item1 | Item2
+>(item).clone : (() => Item1) | (() => Item2)
+>(item) : T
+>item : T
+>clone : (() => Item1) | (() => Item2)
+
+    const element: T = item["clone"]()
+>element : T
+>item["clone"]() : Item1 | Item2
+>item["clone"] : (() => Item1) | (() => Item2)
+>item : Item
+>"clone" : "clone"
+
+    const nested: T = box.item.clone()
+>nested : T
+>box.item.clone() : Item1 | Item2
+>box.item.clone : (() => Item1) | (() => Item2)
+>box.item : Item
+>box : { item: T; }
+>item : Item
+>clone : (() => Item1) | (() => Item2)
+
+    const self: T = item.self
+>self : T
+>item.self : Item1 | Item2
+>item : Item
+>self : Item1 | Item2
+
+    const optional: T | undefined = maybe?.clone()
+>optional : T | undefined
+>maybe?.clone() : Item1 | Item2 | undefined
+>maybe?.clone : (() => Item1) | (() => Item2) | undefined
+>maybe : Item | undefined
+>clone : (() => Item1) | (() => Item2) | undefined
+
+    if (item.kind === 1) {
+>item.kind === 1 : boolean
+>item.kind : 1 | 2
+>item : Item
+>kind : 1 | 2
+>1 : 1
+
+        const refinedClone = item.clone()
+>refinedClone : Item1
+>item.clone() : Item1
+>item.clone : () => Item1
+>item : Item1
+>clone : () => Item1
+
+        const refinedSelf = item.self
+>refinedSelf : Item1
+>item.self : Item1
+>item : Item1
+>self : Item1
+
+        const kind: 1 = item.kind
+>kind : 1
+>item.kind : 1
+>item : Item1
+>kind : 1
+    }
+}
+
+function pair<T extends Item>(x: T, y: T) {
+>pair : <T extends Item>(x: T, y: T) => void
+>x : T
+>y : T
+
+    x.put(y) // error
+>x.put(y) : void
+>x.put : ((other: Item1) => void) | ((other: Item2) => void)
+>x : Item
+>put : ((other: Item1) => void) | ((other: Item2) => void)
+>y : Item
+
+    ;(x).put(y) // error
+>(x).put(y) : void
+>(x).put : ((other: Item1) => void) | ((other: Item2) => void)
+>(x) : T
+>x : T
+>put : ((other: Item1) => void) | ((other: Item2) => void)
+>y : Item
+}
+
