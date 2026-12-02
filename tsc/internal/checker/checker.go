@@ -11602,7 +11602,7 @@ func (c *Checker) checkPropertyAccessExpressionOrQualifiedName(node *ast.Node, l
 			}
 			return apparentType
 		}
-		prop = c.getPropertyOfTypeEx(apparentType, right.Text(), isConstEnumObjectType(apparentType) /*skipObjectFunctionPropertyAugment*/, node.Kind == ast.KindQualifiedName /*includeTypeOnlyMembers*/)
+		prop = c.getPropertyOfTypeEx(c.getReceiverBoundApparentType(left, parentSymbol, leftType, apparentType), right.Text(), isConstEnumObjectType(apparentType) /*skipObjectFunctionPropertyAugment*/, node.Kind == ast.KindQualifiedName /*includeTypeOnlyMembers*/)
 	}
 	c.markLinkedReferences(node, ReferenceHintProperty, prop, leftType)
 	var propType *Type
@@ -22549,6 +22549,19 @@ func (c *Checker) getApparentTypeWorker(t *Type) *Type {
 		return c.getTypeWithThisArgument(t, originalType, false /*needsApparentType*/)
 	case t.flags&TypeFlagsIntersection != 0:
 		return c.getApparentTypeOfIntersectionType(t, originalType)
+	case t.flags&TypeFlagsUnion != 0 && t != originalType:
+		// Bind 'this' to the type parameter in each member of a union constraint, as is done for a
+		// single class or interface constraint.
+		types := t.Types()
+		newTypes := core.SameMap(types, func(t *Type) *Type {
+			if t.objectFlags&ObjectFlagsReference != 0 {
+				return c.getTypeWithThisArgument(t, originalType, false /*needsApparentType*/)
+			}
+			return t
+		})
+		if !core.Same(newTypes, types) {
+			return c.getUnionType(newTypes)
+		}
 	case t.flags&TypeFlagsStringLike != 0:
 		return c.globalStringType
 	case t.flags&TypeFlagsNumberLike != 0:
@@ -32661,6 +32674,25 @@ func (c *Checker) getReferenceResultType(declared, narrowable, flow *Type, mode 
 		return declared
 	}
 	return c.getIntersectionType([]*Type{declared, flow})
+}
+
+// A receiver whose type parameter has a union constraint is replaced by that constraint so narrowing
+// can apply to it. Members typed as 'this' should still see the receiver's generic type, so 'this' is
+// rebound in the class and interface types the receiver was narrowed to.
+func (c *Checker) getReceiverBoundApparentType(left *ast.Node, leftSymbol *ast.Symbol, leftType *Type, apparentType *Type) *Type {
+	if leftSymbol == nil || !ast.IsIdentifier(left) && !ast.IsAccessExpression(left) || !someType(c.getTypeOfSymbol(leftSymbol), c.isGenericTypeWithUnionConstraint) {
+		return apparentType
+	}
+	receiverType := c.GetNonNullableType(c.checkExpressionEx(left, CheckModeThisArgument))
+	if receiverType == leftType {
+		return apparentType
+	}
+	return c.mapType(apparentType, func(t *Type) *Type {
+		if t.objectFlags&ObjectFlagsReference != 0 {
+			return c.getTypeWithThisArgument(t, receiverType, false /*needsApparentType*/)
+		}
+		return t
+	})
 }
 
 func (c *Checker) isConstraintPosition(t *Type, node *ast.Node) bool {

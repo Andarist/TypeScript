@@ -51,50 +51,50 @@ function f<T extends Item, U extends Item>(item: T, box: { item: T }, maybe: T |
     const explicit: T = item.test<T>()
 >explicit : T
 >item.test<T>() : T
->item.test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1)
+>item.test : <T_1 extends Item>(this: T_1) => T_1
 >item : Item
->test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1)
+>test : <T_1 extends Item>(this: T_1) => T_1
 
     const inferred = item.test()
 >inferred : T
 >item.test() : T
->item.test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1)
+>item.test : <T_1 extends Item>(this: T_1) => T_1
 >item : Item
->test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1)
+>test : <T_1 extends Item>(this: T_1) => T_1
 
     const optional = maybe?.test<T>()
 >optional : T | undefined
 >maybe?.test<T>() : T | undefined
->maybe?.test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1) | undefined
+>maybe?.test : (<T_1 extends Item>(this: T_1) => T_1) | undefined
 >maybe : Item | undefined
->test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1) | undefined
+>test : (<T_1 extends Item>(this: T_1) => T_1) | undefined
 
     const nested: T = box.item.test<T>()
 >nested : T
 >box.item.test<T>() : T
->box.item.test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1)
+>box.item.test : <T_1 extends Item>(this: T_1) => T_1
 >box.item : Item
 >box : { item: T; }
 >item : Item
->test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1)
+>test : <T_1 extends Item>(this: T_1) => T_1
 
     item.only1() // error
 >item.only1() : void
->item.only1 : ((this: Item1) => void) | ((this: Item1) => void)
+>item.only1 : (this: Item1) => void
 >item : Item
->only1 : ((this: Item1) => void) | ((this: Item1) => void)
+>only1 : (this: Item1) => void
 
     item.test<Item2>() // error
 >item.test<Item2>() : Item2
->item.test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1)
+>item.test : <T_1 extends Item>(this: T_1) => T_1
 >item : Item
->test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1)
+>test : <T_1 extends Item>(this: T_1) => T_1
 
     item.test<U>() // error
 >item.test<U>() : U
->item.test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1)
+>item.test : <T_1 extends Item>(this: T_1) => T_1
 >item : Item
->test : (<T_1 extends Item>(this: T_1) => T_1) | (<T_1 extends Item>(this: T_1) => T_1)
+>test : <T_1 extends Item>(this: T_1) => T_1
 
     if (item.kind === 1) {
 >item.kind === 1 : boolean
@@ -140,33 +140,33 @@ function g<T extends Item>(item: T, box: { item: T }) {
 
     const clone: T = item.clone()
 >clone : T
->item.clone() : Item1 | Item2
->item.clone : (() => Item1) | (() => Item2)
+>item.clone() : T
+>item.clone : () => T
 >item : Item
->clone : (() => Item1) | (() => Item2)
+>clone : () => T
 
     const parenthesized: T = (item).clone()
 >parenthesized : T
->(item).clone() : Item1 | Item2
->(item).clone : (() => Item1) | (() => Item2)
+>(item).clone() : T
+>(item).clone : () => T
 >(item) : T
 >item : T
->clone : (() => Item1) | (() => Item2)
+>clone : () => T
 
     const nested: T = box.item.clone()
 >nested : T
->box.item.clone() : Item1 | Item2
->box.item.clone : (() => Item1) | (() => Item2)
+>box.item.clone() : T
+>box.item.clone : () => T
 >box.item : Item
 >box : { item: T; }
 >item : Item
->clone : (() => Item1) | (() => Item2)
+>clone : () => T
 
     const self: T = item.self
 >self : T
->item.self : Item1 | Item2
+>item.self : T
 >item : Item
->self : Item1 | Item2
+>self : T
 
     if (item.kind === 1) {
 >item.kind === 1 : boolean
@@ -176,17 +176,17 @@ function g<T extends Item>(item: T, box: { item: T }) {
 >1 : 1
 
         const refinedClone = item.clone()
->refinedClone : Item1
->item.clone() : Item1
->item.clone : () => Item1
+>refinedClone : T & Item1
+>item.clone() : T & Item1
+>item.clone : () => T & Item1
 >item : Item1
->clone : () => Item1
+>clone : () => T & Item1
 
         const refinedSelf = item.self
->refinedSelf : Item1
->item.self : Item1
+>refinedSelf : T & Item1
+>item.self : T & Item1
 >item : Item1
->self : Item1
+>self : T & Item1
     }
 }
 

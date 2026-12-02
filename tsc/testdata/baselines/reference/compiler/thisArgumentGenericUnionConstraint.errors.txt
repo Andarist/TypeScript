@@ -8,25 +8,9 @@ thisArgumentGenericUnionConstraint.ts(18,5): error TS2684: The 'this' context of
       Type '1' is not assignable to type '2'.
 thisArgumentGenericUnionConstraint.ts(19,5): error TS2684: The 'this' context of type 'T' is not assignable to method's 'this' of type 'U'.
   'T' is assignable to the constraint of type 'U', but 'U' could be instantiated with a different subtype of constraint 'Item'.
-thisArgumentGenericUnionConstraint.ts(29,11): error TS2322: Type 'Item1 | Item2' is not assignable to type 'T'.
-  'Item1 | Item2' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
-    Type 'Item1' is not assignable to type 'T'.
-      'Item1' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
-thisArgumentGenericUnionConstraint.ts(30,11): error TS2322: Type 'Item1 | Item2' is not assignable to type 'T'.
-  'Item1 | Item2' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
-    Type 'Item1' is not assignable to type 'T'.
-      'Item1' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
-thisArgumentGenericUnionConstraint.ts(31,11): error TS2322: Type 'Item1 | Item2' is not assignable to type 'T'.
-  'Item1 | Item2' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
-    Type 'Item1' is not assignable to type 'T'.
-      'Item1' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
-thisArgumentGenericUnionConstraint.ts(32,11): error TS2322: Type 'Item1 | Item2' is not assignable to type 'T'.
-  'Item1 | Item2' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
-    Type 'Item1' is not assignable to type 'T'.
-      'Item1' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
 
 
-==== thisArgumentGenericUnionConstraint.ts (7 errors) ====
+==== thisArgumentGenericUnionConstraint.ts (3 errors) ====
     class Base {
         test<T extends Item>(this: T) { return this }
         gen1<U extends Item1>(this: U) { return this }
@@ -69,29 +53,9 @@ thisArgumentGenericUnionConstraint.ts(32,11): error TS2322: Type 'Item1 | Item2'
     
     function g<T extends Item>(item: T, box: { item: T }) {
         const clone: T = item.clone()
-              ~~~~~
-!!! error TS2322: Type 'Item1 | Item2' is not assignable to type 'T'.
-!!! error TS2322:   'Item1 | Item2' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
-!!! error TS2322:     Type 'Item1' is not assignable to type 'T'.
-!!! error TS2322:       'Item1' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
         const parenthesized: T = (item).clone()
-              ~~~~~~~~~~~~~
-!!! error TS2322: Type 'Item1 | Item2' is not assignable to type 'T'.
-!!! error TS2322:   'Item1 | Item2' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
-!!! error TS2322:     Type 'Item1' is not assignable to type 'T'.
-!!! error TS2322:       'Item1' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
         const nested: T = box.item.clone()
-              ~~~~~~
-!!! error TS2322: Type 'Item1 | Item2' is not assignable to type 'T'.
-!!! error TS2322:   'Item1 | Item2' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
-!!! error TS2322:     Type 'Item1' is not assignable to type 'T'.
-!!! error TS2322:       'Item1' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
         const self: T = item.self
-              ~~~~
-!!! error TS2322: Type 'Item1 | Item2' is not assignable to type 'T'.
-!!! error TS2322:   'Item1 | Item2' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
-!!! error TS2322:     Type 'Item1' is not assignable to type 'T'.
-!!! error TS2322:       'Item1' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
         if (item.kind === 1) {
             const refinedClone = item.clone()
             const refinedSelf = item.self
