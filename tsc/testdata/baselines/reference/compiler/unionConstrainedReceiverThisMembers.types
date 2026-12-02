@@ -1,0 +1,93 @@
+//// [tests/cases/compiler/unionConstrainedReceiverThisMembers.ts] ////
+
+=== unionConstrainedReceiverThisMembers.ts ===
+class Base {
+>Base : Base
+
+    clone(): this { return this }
+>clone : () => this
+>this : this
+
+    self = this
+>self : this
+>this : this
+}
+class Item1 extends Base { readonly kind = 1 }
+>Item1 : Item1
+>Base : Base
+>kind : 1
+>1 : 1
+
+class Item2 extends Base { readonly kind = 2 }
+>Item2 : Item2
+>Base : Base
+>kind : 2
+>2 : 2
+
+type Item = Item1 | Item2
+>Item : Item
+
+function f<T extends Item>(item: T, box: { item: T }, maybe: T | undefined) {
+>f : <T extends Item>(item: T, box: { item: T; }, maybe: T | undefined) => void
+>item : T
+>box : { item: T; }
+>item : T
+>maybe : T | undefined
+
+    const clone: T = item.clone()
+>clone : T
+>item.clone() : Item1 | Item2
+>item.clone : (() => Item1) | (() => Item2)
+>item : Item
+>clone : (() => Item1) | (() => Item2)
+
+    const nested: T = box.item.clone()
+>nested : T
+>box.item.clone() : Item1 | Item2
+>box.item.clone : (() => Item1) | (() => Item2)
+>box.item : Item
+>box : { item: T; }
+>item : Item
+>clone : (() => Item1) | (() => Item2)
+
+    const self: T = item.self
+>self : T
+>item.self : Item1 | Item2
+>item : Item
+>self : Item1 | Item2
+
+    const optional: T | undefined = maybe?.clone()
+>optional : T | undefined
+>maybe?.clone() : Item1 | Item2 | undefined
+>maybe?.clone : (() => Item1) | (() => Item2) | undefined
+>maybe : Item | undefined
+>clone : (() => Item1) | (() => Item2) | undefined
+
+    if (item.kind === 1) {
+>item.kind === 1 : boolean
+>item.kind : 1 | 2
+>item : Item
+>kind : 1 | 2
+>1 : 1
+
+        const refinedClone = item.clone()
+>refinedClone : Item1
+>item.clone() : Item1
+>item.clone : () => Item1
+>item : Item1
+>clone : () => Item1
+
+        const refinedSelf = item.self
+>refinedSelf : Item1
+>item.self : Item1
+>item : Item1
+>self : Item1
+
+        const kind: 1 = item.kind
+>kind : 1
+>item.kind : 1
+>item : Item1
+>kind : 1
+    }
+}
+

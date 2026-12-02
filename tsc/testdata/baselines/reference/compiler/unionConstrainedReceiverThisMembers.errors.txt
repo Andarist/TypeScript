@@ -1,0 +1,57 @@
+unionConstrainedReceiverThisMembers.ts(10,11): error TS2322: Type 'Item1 | Item2' is not assignable to type 'T'.
+  'Item1 | Item2' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+    Type 'Item1' is not assignable to type 'T'.
+      'Item1' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+unionConstrainedReceiverThisMembers.ts(11,11): error TS2322: Type 'Item1 | Item2' is not assignable to type 'T'.
+  'Item1 | Item2' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+    Type 'Item1' is not assignable to type 'T'.
+      'Item1' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+unionConstrainedReceiverThisMembers.ts(12,11): error TS2322: Type 'Item1 | Item2' is not assignable to type 'T'.
+  'Item1 | Item2' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+    Type 'Item1' is not assignable to type 'T'.
+      'Item1' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+unionConstrainedReceiverThisMembers.ts(13,11): error TS2322: Type 'Item1 | Item2 | undefined' is not assignable to type 'T | undefined'.
+  Type 'Item1' is not assignable to type 'T'.
+    'Item1' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+
+
+==== unionConstrainedReceiverThisMembers.ts (4 errors) ====
+    class Base {
+        clone(): this { return this }
+        self = this
+    }
+    class Item1 extends Base { readonly kind = 1 }
+    class Item2 extends Base { readonly kind = 2 }
+    type Item = Item1 | Item2
+    
+    function f<T extends Item>(item: T, box: { item: T }, maybe: T | undefined) {
+        const clone: T = item.clone()
+              ~~~~~
+!!! error TS2322: Type 'Item1 | Item2' is not assignable to type 'T'.
+!!! error TS2322:   'Item1 | Item2' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+!!! error TS2322:     Type 'Item1' is not assignable to type 'T'.
+!!! error TS2322:       'Item1' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+        const nested: T = box.item.clone()
+              ~~~~~~
+!!! error TS2322: Type 'Item1 | Item2' is not assignable to type 'T'.
+!!! error TS2322:   'Item1 | Item2' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+!!! error TS2322:     Type 'Item1' is not assignable to type 'T'.
+!!! error TS2322:       'Item1' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+        const self: T = item.self
+              ~~~~
+!!! error TS2322: Type 'Item1 | Item2' is not assignable to type 'T'.
+!!! error TS2322:   'Item1 | Item2' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+!!! error TS2322:     Type 'Item1' is not assignable to type 'T'.
+!!! error TS2322:       'Item1' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+        const optional: T | undefined = maybe?.clone()
+              ~~~~~~~~
+!!! error TS2322: Type 'Item1 | Item2 | undefined' is not assignable to type 'T | undefined'.
+!!! error TS2322:   Type 'Item1' is not assignable to type 'T'.
+!!! error TS2322:     'Item1' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Item'.
+        if (item.kind === 1) {
+            const refinedClone = item.clone()
+            const refinedSelf = item.self
+            const kind: 1 = item.kind
+        }
+    }
+    
