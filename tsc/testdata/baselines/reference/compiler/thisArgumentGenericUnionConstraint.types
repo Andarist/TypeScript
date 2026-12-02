@@ -17,6 +17,14 @@ class Base {
     only1(this: Item1) {}
 >only1 : (this: Item1) => void
 >this : Item1
+
+    clone(): this { return this }
+>clone : () => this
+>this : this
+
+    self = this
+>self : this
+>this : this
 }
 class Item1 extends Base { readonly kind = 1 }
 >Item1 : Item1
@@ -121,6 +129,64 @@ function f<T extends Item, U extends Item>(item: T, box: { item: T }, maybe: T |
 >item.gen1 : <U_1 extends Item1>(this: U_1) => U_1
 >item : Item1
 >gen1 : <U_1 extends Item1>(this: U_1) => U_1
+    }
+}
+
+function g<T extends Item>(item: T, box: { item: T }) {
+>g : <T extends Item>(item: T, box: { item: T; }) => void
+>item : T
+>box : { item: T; }
+>item : T
+
+    const clone: T = item.clone()
+>clone : T
+>item.clone() : Item1 | Item2
+>item.clone : (() => Item1) | (() => Item2)
+>item : Item
+>clone : (() => Item1) | (() => Item2)
+
+    const parenthesized: T = (item).clone()
+>parenthesized : T
+>(item).clone() : Item1 | Item2
+>(item).clone : (() => Item1) | (() => Item2)
+>(item) : T
+>item : T
+>clone : (() => Item1) | (() => Item2)
+
+    const nested: T = box.item.clone()
+>nested : T
+>box.item.clone() : Item1 | Item2
+>box.item.clone : (() => Item1) | (() => Item2)
+>box.item : Item
+>box : { item: T; }
+>item : Item
+>clone : (() => Item1) | (() => Item2)
+
+    const self: T = item.self
+>self : T
+>item.self : Item1 | Item2
+>item : Item
+>self : Item1 | Item2
+
+    if (item.kind === 1) {
+>item.kind === 1 : boolean
+>item.kind : 1 | 2
+>item : Item
+>kind : 1 | 2
+>1 : 1
+
+        const refinedClone = item.clone()
+>refinedClone : Item1
+>item.clone() : Item1
+>item.clone : () => Item1
+>item : Item1
+>clone : () => Item1
+
+        const refinedSelf = item.self
+>refinedSelf : Item1
+>item.self : Item1
+>item : Item1
+>self : Item1
     }
 }
 

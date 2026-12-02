@@ -5,6 +5,8 @@ class Base {
     test<T extends Item>(this: T) { return this }
     gen1<U extends Item1>(this: U) { return this }
     only1(this: Item1) {}
+    clone(): this { return this }
+    self = this
 }
 class Item1 extends Base { readonly kind = 1 }
 class Item2 extends Base { readonly kind = 2 }
@@ -23,5 +25,16 @@ function f<T extends Item, U extends Item>(item: T, box: { item: T }, maybe: T |
         const refined = item.test()
         const refinedExplicit: T = item.test<T>()
         const generic1 = item.gen1()
+    }
+}
+
+function g<T extends Item>(item: T, box: { item: T }) {
+    const clone: T = item.clone()
+    const parenthesized: T = (item).clone()
+    const nested: T = box.item.clone()
+    const self: T = item.self
+    if (item.kind === 1) {
+        const refinedClone = item.clone()
+        const refinedSelf = item.self
     }
 }
