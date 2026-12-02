@@ -22541,6 +22541,8 @@ func (c *Checker) getApparentTypeWorker(t *Type) *Type {
 		return c.getTypeWithThisArgument(t, originalType, false /*needsApparentType*/)
 	case t.flags&TypeFlagsIntersection != 0:
 		return c.getApparentTypeOfIntersectionType(t, originalType)
+	case t.flags&TypeFlagsUnion != 0 && t != originalType:
+		return c.getApparentTypeOfUnionConstraint(t, originalType)
 	case t.flags&TypeFlagsStringLike != 0:
 		return c.globalStringType
 	case t.flags&TypeFlagsNumberLike != 0:
@@ -22591,6 +22593,29 @@ func (c *Checker) getResolvedApparentTypeOfMappedType(t *Type) *Type {
 		}
 	}
 	return t
+}
+
+// Bind 'this' in each member of a union constraint to the intersection of the type parameter and that
+// member, as is done for a single class or interface constraint. Binding it to the type parameter alone
+// would make a 'this'-typed parameter accept an argument that is valid for some other member.
+func (c *Checker) getApparentTypeOfUnionConstraint(t *Type, thisArgument *Type) *Type {
+	key := CachedTypeKey{kind: CachedTypeKindApparentType, typeId: thisArgument.id}
+	result := c.cachedTypes[key]
+	if result == nil {
+		types := t.Types()
+		newTypes := core.SameMap(types, func(t *Type) *Type {
+			if t.objectFlags&ObjectFlagsReference == 0 {
+				return t
+			}
+			return c.getTypeWithThisArgument(t, c.getIntersectionType([]*Type{thisArgument, t}), false /*needsApparentType*/)
+		})
+		result = t
+		if !core.Same(newTypes, types) {
+			result = c.getUnionType(newTypes)
+		}
+		c.cachedTypes[key] = result
+	}
+	return result
 }
 
 func (c *Checker) getApparentTypeOfIntersectionType(t *Type, thisArgument *Type) *Type {
@@ -32632,6 +32657,15 @@ func (c *Checker) getNarrowableTypeForReference(t *Type, reference *ast.Node, ch
 	// 'string | undefined' to give control flow analysis the opportunity to narrow to type 'string'.
 	substituteConstraints := checkMode&CheckModeInferential == 0 && someType(t, c.isGenericTypeWithUnionConstraint) && (c.isConstraintPosition(t, reference) || c.hasContextualTypeWithNoGenericTypes(reference, checkMode))
 	if substituteConstraints {
+		if ast.IsAccessExpression(reference.Parent) && reference.Parent.Expression() == reference {
+			return c.mapType(t, func(original *Type) *Type {
+				constraint := c.getBaseConstraintOrType(original)
+				if constraint != original && constraint.flags&TypeFlagsUnion != 0 {
+					return c.getApparentType(original)
+				}
+				return constraint
+			})
+		}
 		return c.mapType(t, c.getBaseConstraintOrType)
 	}
 	return t
