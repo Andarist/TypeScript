@@ -36,32 +36,32 @@ function f<T extends Item>(item: T, box: { item: T }, maybe: T | undefined) {
 
     const clone: T = item.clone()
 >clone : T
->item.clone() : Item1 | Item2
->item.clone : (() => Item1) | (() => Item2)
+>item.clone() : T
+>item.clone : () => T
 >item : Item
->clone : (() => Item1) | (() => Item2)
+>clone : () => T
 
     const nested: T = box.item.clone()
 >nested : T
->box.item.clone() : Item1 | Item2
->box.item.clone : (() => Item1) | (() => Item2)
+>box.item.clone() : T
+>box.item.clone : () => T
 >box.item : Item
 >box : { item: T; }
 >item : Item
->clone : (() => Item1) | (() => Item2)
+>clone : () => T
 
     const self: T = item.self
 >self : T
->item.self : Item1 | Item2
+>item.self : T
 >item : Item
->self : Item1 | Item2
+>self : T
 
     const optional: T | undefined = maybe?.clone()
 >optional : T | undefined
->maybe?.clone() : Item1 | Item2 | undefined
->maybe?.clone : (() => Item1) | (() => Item2) | undefined
+>maybe?.clone() : T | undefined
+>maybe?.clone : (() => T) | undefined
 >maybe : Item | undefined
->clone : (() => Item1) | (() => Item2) | undefined
+>clone : (() => T) | undefined
 
     if (item.kind === 1) {
 >item.kind === 1 : boolean
@@ -71,17 +71,17 @@ function f<T extends Item>(item: T, box: { item: T }, maybe: T | undefined) {
 >1 : 1
 
         const refinedClone = item.clone()
->refinedClone : Item1
->item.clone() : Item1
->item.clone : () => Item1
+>refinedClone : T & Item1
+>item.clone() : T & Item1
+>item.clone : () => T & Item1
 >item : Item1
->clone : () => Item1
+>clone : () => T & Item1
 
         const refinedSelf = item.self
->refinedSelf : Item1
->item.self : Item1
+>refinedSelf : T & Item1
+>item.self : T & Item1
 >item : Item1
->self : Item1
+>self : T & Item1
 
         const kind: 1 = item.kind
 >kind : 1

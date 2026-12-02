@@ -47,8 +47,9 @@ const (
 	CheckModeRestBindingElement   CheckMode = 1 << 5 // Checking a type that is going to be used to determine the type of a rest binding element
 	//   e.g. in `const { a, ...rest } = foo`, when checking the type of `foo` to determine the type of `rest`,
 	//   we need to preserve generic types instead of substituting them for constraints
-	CheckModeTypeOnly   CheckMode = 1 << 6 // Called from getTypeOfExpression, diagnostics may be omitted
-	CheckModeForceTuple CheckMode = 1 << 7
+	CheckModeTypeOnly     CheckMode = 1 << 6 // Called from getTypeOfExpression, diagnostics may be omitted
+	CheckModeForceTuple   CheckMode = 1 << 7
+	CheckModeThisArgument CheckMode = 1 << 8 // Checking a member access receiver for the type that 'this' is bound to
 )
 
 type TypeSystemEntity any
@@ -11395,6 +11396,7 @@ func (c *Checker) checkIdentifier(node *ast.Node, checkMode CheckMode) *Type {
 	if declaration == nil {
 		return t
 	}
+	declaredType := t
 	t = c.getNarrowableTypeForReference(t, node, checkMode)
 	// The declaration container is the innermost function that encloses the declaration of the variable
 	// or parameter. The flow container is the innermost function starting with which we analyze the control
@@ -11471,7 +11473,7 @@ func (c *Checker) checkIdentifier(node *ast.Node, checkMode CheckMode) *Type {
 		// Identifier is target of a compound assignment
 		return c.getBaseTypeOfLiteralType(flowType)
 	}
-	return flowType
+	return c.getReferenceResultType(declaredType, t, flowType, checkMode)
 }
 
 func (c *Checker) isSameScopedBindingElement(node *ast.Node, declaration *ast.Node) bool {
@@ -11595,7 +11597,7 @@ func (c *Checker) checkPropertyAccessExpressionOrQualifiedName(node *ast.Node, l
 			}
 			return apparentType
 		}
-		prop = c.getPropertyOfTypeEx(apparentType, right.Text(), isConstEnumObjectType(apparentType) /*skipObjectFunctionPropertyAugment*/, node.Kind == ast.KindQualifiedName /*includeTypeOnlyMembers*/)
+		prop = c.getPropertyOfTypeEx(c.getReceiverBoundApparentType(left, leftType, apparentType), right.Text(), isConstEnumObjectType(apparentType) /*skipObjectFunctionPropertyAugment*/, node.Kind == ast.KindQualifiedName /*includeTypeOnlyMembers*/)
 	}
 	c.markLinkedReferences(node, ReferenceHintProperty, prop, leftType)
 	var propType *Type
@@ -11678,6 +11680,7 @@ func (c *Checker) getFlowTypeOfAccessExpression(node *ast.Node, prop *ast.Symbol
 	if propType == c.autoType {
 		return c.getFlowTypeOfProperty(node, prop)
 	}
+	declaredType := propType
 	propType = c.getNarrowableTypeForReference(propType, node, checkMode)
 	// If strict null checks and strict property initialization checks are enabled, if we have
 	// a this.xxx property access, if the property is an instance property without an initializer,
@@ -11708,7 +11711,7 @@ func (c *Checker) getFlowTypeOfAccessExpression(node *ast.Node, prop *ast.Symbol
 	if assignmentKind != AssignmentKindNone {
 		return c.getBaseTypeOfLiteralType(flowType)
 	}
-	return flowType
+	return c.getReferenceResultType(declaredType, propType, flowType, checkMode)
 }
 
 func (c *Checker) getControlFlowContainer(node *ast.Node) *ast.Node {
@@ -32632,9 +32635,47 @@ func (c *Checker) getNarrowableTypeForReference(t *Type, reference *ast.Node, ch
 	// 'string | undefined' to give control flow analysis the opportunity to narrow to type 'string'.
 	substituteConstraints := checkMode&CheckModeInferential == 0 && someType(t, c.isGenericTypeWithUnionConstraint) && (c.isConstraintPosition(t, reference) || c.hasContextualTypeWithNoGenericTypes(reference, checkMode))
 	if substituteConstraints {
+		c.nodeLinks.Get(reference).flags |= NodeCheckFlagsConstraintSubstituted
 		return c.mapType(t, c.getBaseConstraintOrType)
 	}
 	return t
+}
+
+// A receiver supplies both the object for member lookup and the value passed as this.
+// Flow analysis uses the constraint for lookup, but the value still satisfies its declared type.
+func (c *Checker) getReferenceResultType(declared, narrowable, flow *Type, mode CheckMode) *Type {
+	if mode&CheckModeThisArgument == 0 || declared == narrowable {
+		return flow
+	}
+	if c.isNoInferType(declared) {
+		declared = declared.AsSubstitutionType().baseType
+		if declared == narrowable {
+			return flow
+		}
+	}
+	if flow == narrowable {
+		return declared
+	}
+	return c.getIntersectionType([]*Type{declared, flow})
+}
+
+// A receiver whose type parameter has a union constraint is replaced by that constraint so narrowing
+// can apply to it. Members typed as 'this' should still see the receiver's generic type, so 'this' is
+// rebound in the class and interface types the receiver was narrowed to.
+func (c *Checker) getReceiverBoundApparentType(left *ast.Node, leftType *Type, apparentType *Type) *Type {
+	if !ast.IsIdentifier(left) && !ast.IsAccessExpression(left) || c.nodeLinks.Get(left).flags&NodeCheckFlagsConstraintSubstituted == 0 {
+		return apparentType
+	}
+	receiverType := c.GetNonNullableType(c.checkExpressionEx(left, CheckModeThisArgument))
+	if receiverType == leftType {
+		return apparentType
+	}
+	return c.mapType(apparentType, func(t *Type) *Type {
+		if t.objectFlags&ObjectFlagsReference != 0 {
+			return c.getTypeWithThisArgument(t, receiverType, false /*needsApparentType*/)
+		}
+		return t
+	})
 }
 
 func (c *Checker) isConstraintPosition(t *Type, node *ast.Node) bool {

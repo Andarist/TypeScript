@@ -430,6 +430,7 @@ const (
 	NodeCheckFlagsInCheckIdentifier                        NodeCheckFlags = 1 << 22
 	NodeCheckFlagsInitializerIsUndefined                   NodeCheckFlags = 1 << 24
 	NodeCheckFlagsInitializerIsUndefinedComputed           NodeCheckFlags = 1 << 25
+	NodeCheckFlagsConstraintSubstituted                    NodeCheckFlags = 1 << 26 // Reference had its generic type replaced by its constraint for narrowing
 )
 
 // Common links
