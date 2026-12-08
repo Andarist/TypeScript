@@ -1,0 +1,63 @@
+//// [tests/cases/compiler/circularVariance3.ts] ////
+
+=== circularVariance3.ts ===
+interface State<C, Extra = any> {
+>State : Symbol(State, Decl(circularVariance3.ts, 0, 0))
+>C : Symbol(C, Decl(circularVariance3.ts, 0, 16))
+>Extra : Symbol(Extra, Decl(circularVariance3.ts, 0, 18))
+
+  node: StateNodeConfig<C, unknown>;
+>node : Symbol(State.node, Decl(circularVariance3.ts, 0, 33))
+>StateNodeConfig : Symbol(StateNodeConfig, Decl(circularVariance3.ts, 7, 56))
+>C : Symbol(C, Decl(circularVariance3.ts, 0, 16))
+}
+interface StateNode<C> {
+>StateNode : Symbol(StateNode, Decl(circularVariance3.ts, 2, 1))
+>C : Symbol(C, Decl(circularVariance3.ts, 3, 20))
+
+  config: StateNodeConfig<C, unknown>;
+>config : Symbol(StateNode.config, Decl(circularVariance3.ts, 3, 24))
+>StateNodeConfig : Symbol(StateNodeConfig, Decl(circularVariance3.ts, 7, 56))
+>C : Symbol(C, Decl(circularVariance3.ts, 3, 20))
+
+  initialState: State<C>;
+>initialState : Symbol(StateNode.initialState, Decl(circularVariance3.ts, 4, 38))
+>State : Symbol(State, Decl(circularVariance3.ts, 0, 0))
+>C : Symbol(C, Decl(circularVariance3.ts, 3, 20))
+}
+type StatesConfig<C, S> = Record<keyof S, StateNode<C>>;
+>StatesConfig : Symbol(StatesConfig, Decl(circularVariance3.ts, 6, 1))
+>C : Symbol(C, Decl(circularVariance3.ts, 7, 18))
+>S : Symbol(S, Decl(circularVariance3.ts, 7, 20))
+>Record : Symbol(Record, Decl(lib.es5.d.ts, --, --))
+>S : Symbol(S, Decl(circularVariance3.ts, 7, 20))
+>StateNode : Symbol(StateNode, Decl(circularVariance3.ts, 2, 1))
+>C : Symbol(C, Decl(circularVariance3.ts, 7, 18))
+
+interface StateNodeConfig<C, S> {
+>StateNodeConfig : Symbol(StateNodeConfig, Decl(circularVariance3.ts, 7, 56))
+>C : Symbol(C, Decl(circularVariance3.ts, 8, 26))
+>S : Symbol(S, Decl(circularVariance3.ts, 8, 28))
+
+  states: StatesConfig<C, S>;
+>states : Symbol(StateNodeConfig.states, Decl(circularVariance3.ts, 8, 33))
+>StatesConfig : Symbol(StatesConfig, Decl(circularVariance3.ts, 6, 1))
+>C : Symbol(C, Decl(circularVariance3.ts, 8, 26))
+>S : Symbol(S, Decl(circularVariance3.ts, 8, 28))
+
+  onDone: (c: C) => void;
+>onDone : Symbol(StateNodeConfig.onDone, Decl(circularVariance3.ts, 9, 29))
+>c : Symbol(c, Decl(circularVariance3.ts, 10, 11))
+>C : Symbol(C, Decl(circularVariance3.ts, 8, 26))
+
+  parent: StateNode<C>;
+>parent : Symbol(StateNodeConfig.parent, Decl(circularVariance3.ts, 10, 25))
+>StateNode : Symbol(StateNode, Decl(circularVariance3.ts, 2, 1))
+>C : Symbol(C, Decl(circularVariance3.ts, 8, 26))
+}
+const s: State<{}> = null! as State<{ m: string }>;
+>s : Symbol(s, Decl(circularVariance3.ts, 13, 5))
+>State : Symbol(State, Decl(circularVariance3.ts, 0, 0))
+>State : Symbol(State, Decl(circularVariance3.ts, 0, 0))
+>m : Symbol(m, Decl(circularVariance3.ts, 13, 37))
+

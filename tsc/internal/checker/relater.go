@@ -1374,7 +1374,7 @@ func (c *Checker) getVariancesWorker(symbol *ast.Symbol, typeParameters []*Type)
 		stackIndex := c.getVarianceStackIndex(symbol)
 		if stackIndex < 0 {
 			saveResolutionStart := c.resolutionStart
-			if len(c.varianceStack) == 0 {
+			if len(c.varianceStack) == c.varianceStackBase {
 				c.resolutionStart = len(c.typeResolutions)
 			}
 			c.varianceStack = append(c.varianceStack, VarianceStackEntry{symbol, typeParameters})
@@ -1428,7 +1428,7 @@ func (c *Checker) getVariancesWorker(symbol *ast.Symbol, typeParameters []*Type)
 				links.variances = variances
 			}
 			c.varianceStack = c.varianceStack[:len(c.varianceStack)-1]
-			if len(c.varianceStack) == 0 {
+			if len(c.varianceStack) == c.varianceStackBase {
 				c.resolutionStart = saveResolutionStart
 			}
 		} else {
@@ -1436,17 +1436,26 @@ func (c *Checker) getVariancesWorker(symbol *ast.Symbol, typeParameters []*Type)
 			// we enter a circularity, we find the generic type with the "smallest" symbol in the circular
 			// region of the variance stack and restart the computation from there if necessary. This
 			// ensures stable results for circular generic types.
+			// Entries below the stack base belong to computations that were in progress when a restart
+			// began. They are still unfinished, so we treat them as circular references without restarting.
 			minIndex := stackIndex
-			for i := stackIndex + 1; i < len(c.varianceStack); i++ {
-				if c.compareSymbols(c.varianceStack[i].symbol, c.varianceStack[minIndex].symbol) < 0 {
-					minIndex = i
+			if stackIndex >= c.varianceStackBase {
+				for i := stackIndex + 1; i < len(c.varianceStack); i++ {
+					if c.compareSymbols(c.varianceStack[i].symbol, c.varianceStack[minIndex].symbol) < 0 {
+						minIndex = i
+					}
 				}
 			}
 			if minIndex > stackIndex {
+				// The restarted computation keeps the entries preceding the circular region on the stack so
+				// it doesn't recompute and cache variances for generic types that are still in progress.
 				saveVarianceStack := c.varianceStack
-				c.varianceStack = nil
+				saveVarianceStackBase := c.varianceStackBase
+				c.varianceStack = saveVarianceStack[:stackIndex:stackIndex]
+				c.varianceStackBase = stackIndex
 				c.getVariancesWorker(saveVarianceStack[minIndex].symbol, saveVarianceStack[minIndex].typeParameters)
 				c.varianceStack = saveVarianceStack
+				c.varianceStackBase = saveVarianceStackBase
 			}
 			// Store an empty slice to mark that we can't compute variances for this type. We treat type
 			// parameters as co-variant in this case.

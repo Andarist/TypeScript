@@ -1,0 +1,34 @@
+//// [tests/cases/compiler/circularVariance3.ts] ////
+
+=== circularVariance3.ts ===
+interface State<C, Extra = any> {
+  node: StateNodeConfig<C, unknown>;
+>node : StateNodeConfig<C, unknown>
+}
+interface StateNode<C> {
+  config: StateNodeConfig<C, unknown>;
+>config : StateNodeConfig<C, unknown>
+
+  initialState: State<C>;
+>initialState : State<C, any>
+}
+type StatesConfig<C, S> = Record<keyof S, StateNode<C>>;
+>StatesConfig : StatesConfig<C, S>
+
+interface StateNodeConfig<C, S> {
+  states: StatesConfig<C, S>;
+>states : StatesConfig<C, S>
+
+  onDone: (c: C) => void;
+>onDone : (c: C) => void
+>c : C
+
+  parent: StateNode<C>;
+>parent : StateNode<C>
+}
+const s: State<{}> = null! as State<{ m: string }>;
+>s : State<{}, any>
+>null! as State<{ m: string }> : State<{ m: string; }, any>
+>null! : never
+>m : string
+
