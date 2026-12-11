@@ -5,19 +5,19 @@ function* g1(): Generator<number, void, string> | Generator<number, void, number
 >g1 : () => Generator<number, void, string> | Generator<number, void, number>
 
   const v = yield 1;
->v : never
->yield 1 : never
+>v : string | number
+>yield 1 : string | number
 >1 : 1
 
   v.toString();
->v.toString() : any
->v.toString : any
->v : never
->toString : any
+>v.toString() : string
+>v.toString : (() => string) | ((radix?: number) => string)
+>v : string | number
+>toString : (() => string) | ((radix?: number) => string)
 
   const s: string = v; // error
 >s : string
->v : never
+>v : string | number
 }
 
 declare const acceptsBoth: Iterable<number, void, string | number>;
@@ -42,15 +42,15 @@ async function* g3(): AsyncGenerator<number, void, string> | AsyncGenerator<numb
 >g3 : () => AsyncGenerator<number, void, string> | AsyncGenerator<number, void, number>
 
   const v = yield 1;
->v : never
->yield 1 : never
+>v : string | number
+>yield 1 : string | number
 >1 : 1
 
   v.toString();
->v.toString() : any
->v.toString : any
->v : never
->toString : any
+>v.toString() : string
+>v.toString : (() => string) | ((radix?: number) => string)
+>v : string | number
+>toString : (() => string) | ((radix?: number) => string)
 }
 
 declare const gen: Generator<number, void, string> | Generator<number, void, number>;
@@ -71,14 +71,14 @@ function* g4(): Iterator<number, void, string> | Iterator<number, void, number> 
 >g4 : () => Iterator<number, void, string> | Iterator<number, void, number>
 
   const v = yield 1;
->v : undefined
->yield 1 : undefined
+>v : string | number
+>yield 1 : string | number
 >1 : 1
 
   v.toString();
->v.toString() : any
->v.toString : any
->v : undefined
->toString : any
+>v.toString() : string
+>v.toString : (() => string) | ((radix?: number) => string)
+>v : string | number
+>toString : (() => string) | ((radix?: number) => string)
 }
 

@@ -1,26 +1,19 @@
-generatorUnionReturnTypeReceivedValue.ts(3,5): error TS2339: Property 'toString' does not exist on type 'never'.
-generatorUnionReturnTypeReceivedValue.ts(17,5): error TS2339: Property 'toString' does not exist on type 'never'.
+generatorUnionReturnTypeReceivedValue.ts(4,9): error TS2322: Type 'string | number' is not assignable to type 'string'.
+  Type 'number' is not assignable to type 'string'.
+generatorUnionReturnTypeReceivedValue.ts(12,10): error TS2766: Cannot delegate iteration to value because the 'next' method of its iterator expects type 'string', but the containing generator will always send 'string | number'.
+  Type 'number' is not assignable to type 'string'.
 generatorUnionReturnTypeReceivedValue.ts(21,10): error TS2345: Argument of type '"a"' is not assignable to parameter of type 'undefined'.
 generatorUnionReturnTypeReceivedValue.ts(22,17): error TS2763: Cannot iterate value because the 'next' method of its iterator expects type 'never', but for-of will always send 'undefined'.
-generatorUnionReturnTypeReceivedValue.ts(24,17): error TS2322: Type 'Generator<number, void | undefined, undefined>' is not assignable to type 'Iterator<number, void, string> | Iterator<number, void, number>'.
-  Type 'Generator<number, void | undefined, undefined>' is not assignable to type 'Iterator<number, void, number>'.
-    Types of property 'next' are incompatible.
-      Type '(...[value]: [] | [undefined]) => IteratorResult<number, void | undefined>' is not assignable to type '(...[value]: [] | [number]) => IteratorResult<number, void>'.
-        Types of parameters '__0' and '__0' are incompatible.
-          Type '[] | [number]' is not assignable to type '[] | [undefined]'.
-            Type '[number]' is not assignable to type '[] | [undefined]'.
-              Type '[number]' is not assignable to type '[undefined]'.
-                Type 'number' is not assignable to type 'undefined'.
-generatorUnionReturnTypeReceivedValue.ts(26,3): error TS18048: 'v' is possibly 'undefined'.
 
 
-==== generatorUnionReturnTypeReceivedValue.ts (6 errors) ====
+==== generatorUnionReturnTypeReceivedValue.ts (4 errors) ====
     function* g1(): Generator<number, void, string> | Generator<number, void, number> {
       const v = yield 1;
       v.toString();
-        ~~~~~~~~
-!!! error TS2339: Property 'toString' does not exist on type 'never'.
       const s: string = v; // error
+            ~
+!!! error TS2322: Type 'string | number' is not assignable to type 'string'.
+!!! error TS2322:   Type 'number' is not assignable to type 'string'.
     }
     
     declare const acceptsBoth: Iterable<number, void, string | number>;
@@ -29,13 +22,14 @@ generatorUnionReturnTypeReceivedValue.ts(26,3): error TS18048: 'v' is possibly '
     function* g2(): Generator<number, void, string> | Generator<number, void, number> {
       yield* acceptsBoth;
       yield* acceptsString; // error
+             ~~~~~~~~~~~~~
+!!! error TS2766: Cannot delegate iteration to value because the 'next' method of its iterator expects type 'string', but the containing generator will always send 'string | number'.
+!!! error TS2766:   Type 'number' is not assignable to type 'string'.
     }
     
     async function* g3(): AsyncGenerator<number, void, string> | AsyncGenerator<number, void, number> {
       const v = yield 1;
       v.toString();
-        ~~~~~~~~
-!!! error TS2339: Property 'toString' does not exist on type 'never'.
     }
     
     declare const gen: Generator<number, void, string> | Generator<number, void, number>;
@@ -47,19 +41,7 @@ generatorUnionReturnTypeReceivedValue.ts(26,3): error TS18048: 'v' is possibly '
 !!! error TS2763: Cannot iterate value because the 'next' method of its iterator expects type 'never', but for-of will always send 'undefined'.
     
     function* g4(): Iterator<number, void, string> | Iterator<number, void, number> {
-                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!!! error TS2322: Type 'Generator<number, void | undefined, undefined>' is not assignable to type 'Iterator<number, void, string> | Iterator<number, void, number>'.
-!!! error TS2322:   Type 'Generator<number, void | undefined, undefined>' is not assignable to type 'Iterator<number, void, number>'.
-!!! error TS2322:     Types of property 'next' are incompatible.
-!!! error TS2322:       Type '(...[value]: [] | [undefined]) => IteratorResult<number, void | undefined>' is not assignable to type '(...[value]: [] | [number]) => IteratorResult<number, void>'.
-!!! error TS2322:         Types of parameters '__0' and '__0' are incompatible.
-!!! error TS2322:           Type '[] | [number]' is not assignable to type '[] | [undefined]'.
-!!! error TS2322:             Type '[number]' is not assignable to type '[] | [undefined]'.
-!!! error TS2322:               Type '[number]' is not assignable to type '[undefined]'.
-!!! error TS2322:                 Type 'number' is not assignable to type 'undefined'.
       const v = yield 1;
       v.toString();
-      ~
-!!! error TS18048: 'v' is possibly 'undefined'.
     }
     

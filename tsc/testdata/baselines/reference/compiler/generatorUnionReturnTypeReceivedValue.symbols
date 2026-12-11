@@ -10,7 +10,9 @@ function* g1(): Generator<number, void, string> | Generator<number, void, number
 >v : Symbol(v, Decl(generatorUnionReturnTypeReceivedValue.ts, 1, 7))
 
   v.toString();
+>v.toString : Symbol(toString, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --))
 >v : Symbol(v, Decl(generatorUnionReturnTypeReceivedValue.ts, 1, 7))
+>toString : Symbol(toString, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --))
 
   const s: string = v; // error
 >s : Symbol(s, Decl(generatorUnionReturnTypeReceivedValue.ts, 3, 7))
@@ -46,7 +48,9 @@ async function* g3(): AsyncGenerator<number, void, string> | AsyncGenerator<numb
 >v : Symbol(v, Decl(generatorUnionReturnTypeReceivedValue.ts, 15, 7))
 
   v.toString();
+>v.toString : Symbol(toString, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --))
 >v : Symbol(v, Decl(generatorUnionReturnTypeReceivedValue.ts, 15, 7))
+>toString : Symbol(toString, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --))
 }
 
 declare const gen: Generator<number, void, string> | Generator<number, void, number>;
@@ -72,6 +76,8 @@ function* g4(): Iterator<number, void, string> | Iterator<number, void, number> 
 >v : Symbol(v, Decl(generatorUnionReturnTypeReceivedValue.ts, 24, 7))
 
   v.toString();
+>v.toString : Symbol(toString, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --))
 >v : Symbol(v, Decl(generatorUnionReturnTypeReceivedValue.ts, 24, 7))
+>toString : Symbol(toString, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --))
 }
 

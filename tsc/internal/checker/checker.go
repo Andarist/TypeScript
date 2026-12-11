@@ -496,6 +496,8 @@ const (
 	IterationUseSpreadFlag               IterationUse = 1 << 5
 	IterationUseDestructuringFlag        IterationUse = 1 << 6
 	IterationUsePossiblyOutOfBounds      IterationUse = 1 << 7
+	// Iteration types of a generator's return type as seen from within the generator body
+	IterationUseGeneratorBodyFlag IterationUse = 1 << 8
 	// Spread, Destructuring, Array element assignment
 	IterationUseElement                  = IterationUseAllowsSyncIterablesFlag
 	IterationUseSpread                   = IterationUseAllowsSyncIterablesFlag | IterationUseSpreadFlag
@@ -506,7 +508,7 @@ const (
 	IterationUseAsyncYieldStar           = IterationUseAllowsSyncIterablesFlag | IterationUseAllowsAsyncIterablesFlag | IterationUseYieldStarFlag
 	IterationUseGeneratorReturnType      = IterationUseAllowsSyncIterablesFlag
 	IterationUseAsyncGeneratorReturnType = IterationUseAllowsAsyncIterablesFlag
-	IterationUseCacheFlags               = IterationUseAllowsSyncIterablesFlag | IterationUseAllowsAsyncIterablesFlag | IterationUseForOfFlag
+	IterationUseCacheFlags               = IterationUseAllowsSyncIterablesFlag | IterationUseAllowsAsyncIterablesFlag | IterationUseForOfFlag | IterationUseGeneratorBodyFlag
 )
 
 type IterationTypes struct {
@@ -6451,6 +6453,33 @@ func (c *Checker) getIterationTypesOfGeneratorFunctionReturnType(t *Type, isAsyn
 	}
 	use := core.IfElse(isAsyncGenerator, IterationUseAsyncGeneratorReturnType, IterationUseGeneratorReturnType)
 	resolver := core.IfElse(isAsyncGenerator, c.asyncIterationTypesResolver, c.syncIterationTypesResolver)
+	if t.flags&TypeFlagsUnion != 0 {
+		// A caller of a union of generators can only send values that every member accepts, which is why
+		// getIterationTypesOfIterable intersects the next types. Inside the generator, a received value may come
+		// from a caller of any of the members, so here the next types are unioned instead.
+		key := IterationTypesKey{typeId: t.id, use: (use | IterationUseGeneratorBodyFlag) & IterationUseCacheFlags}
+		if cached, ok := c.iterationTypesCache[key]; ok {
+			return cached
+		}
+		allIterationTypes := make([]IterationTypes, 0, len(t.Types()))
+		for _, member := range t.Types() {
+			iterationTypes := c.getIterationTypesOfGeneratorFunctionReturnType(member, isAsyncGenerator)
+			if !iterationTypes.hasTypes() {
+				allIterationTypes = nil
+				break
+			}
+			allIterationTypes = append(allIterationTypes, iterationTypes)
+		}
+		if allIterationTypes != nil {
+			result := IterationTypes{
+				c.getIterationTypeUnion(allIterationTypes, func(t IterationTypes) *Type { return t.yieldType }),
+				c.getIterationTypeUnion(allIterationTypes, func(t IterationTypes) *Type { return t.returnType }),
+				c.getIterationTypeUnion(allIterationTypes, func(t IterationTypes) *Type { return t.nextType }),
+			}
+			c.iterationTypesCache[key] = result
+			return result
+		}
+	}
 	result := c.getIterationTypesOfIterable(t, use, nil /*errorNode*/)
 	if result.hasTypes() {
 		return result
