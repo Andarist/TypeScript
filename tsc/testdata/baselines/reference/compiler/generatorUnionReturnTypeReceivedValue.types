@@ -1,0 +1,84 @@
+//// [tests/cases/compiler/generatorUnionReturnTypeReceivedValue.ts] ////
+
+=== generatorUnionReturnTypeReceivedValue.ts ===
+function* g1(): Generator<number, void, string> | Generator<number, void, number> {
+>g1 : () => Generator<number, void, string> | Generator<number, void, number>
+
+  const v = yield 1;
+>v : never
+>yield 1 : never
+>1 : 1
+
+  v.toString();
+>v.toString() : any
+>v.toString : any
+>v : never
+>toString : any
+
+  const s: string = v; // error
+>s : string
+>v : never
+}
+
+declare const acceptsBoth: Iterable<number, void, string | number>;
+>acceptsBoth : Iterable<number, void, string | number>
+
+declare const acceptsString: Iterable<number, void, string>;
+>acceptsString : Iterable<number, void, string>
+
+function* g2(): Generator<number, void, string> | Generator<number, void, number> {
+>g2 : () => Generator<number, void, string> | Generator<number, void, number>
+
+  yield* acceptsBoth;
+>yield* acceptsBoth : void
+>acceptsBoth : Iterable<number, void, string | number>
+
+  yield* acceptsString; // error
+>yield* acceptsString : void
+>acceptsString : Iterable<number, void, string>
+}
+
+async function* g3(): AsyncGenerator<number, void, string> | AsyncGenerator<number, void, number> {
+>g3 : () => AsyncGenerator<number, void, string> | AsyncGenerator<number, void, number>
+
+  const v = yield 1;
+>v : never
+>yield 1 : never
+>1 : 1
+
+  v.toString();
+>v.toString() : any
+>v.toString : any
+>v : never
+>toString : any
+}
+
+declare const gen: Generator<number, void, string> | Generator<number, void, number>;
+>gen : Generator<number, void, string> | Generator<number, void, number>
+
+gen.next("a"); // error
+>gen.next("a") : IteratorResult<number, void>
+>gen.next : ((...[value]: [] | [string]) => IteratorResult<number, void>) | ((...[value]: [] | [number]) => IteratorResult<number, void>)
+>gen : Generator<number, void, string> | Generator<number, void, number>
+>next : ((...[value]: [] | [string]) => IteratorResult<number, void>) | ((...[value]: [] | [number]) => IteratorResult<number, void>)
+>"a" : "a"
+
+for (const x of gen) {} // error
+>x : number
+>gen : Generator<number, void, string> | Generator<number, void, number>
+
+function* g4(): Iterator<number, void, string> | Iterator<number, void, number> {
+>g4 : () => Iterator<number, void, string> | Iterator<number, void, number>
+
+  const v = yield 1;
+>v : undefined
+>yield 1 : undefined
+>1 : 1
+
+  v.toString();
+>v.toString() : any
+>v.toString : any
+>v : undefined
+>toString : any
+}
+

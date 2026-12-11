@@ -1,0 +1,77 @@
+//// [tests/cases/compiler/generatorUnionReturnTypeReceivedValue.ts] ////
+
+=== generatorUnionReturnTypeReceivedValue.ts ===
+function* g1(): Generator<number, void, string> | Generator<number, void, number> {
+>g1 : Symbol(g1, Decl(generatorUnionReturnTypeReceivedValue.ts, 0, 0))
+>Generator : Symbol(Generator, Decl(lib.es2015.generator.d.ts, --, --))
+>Generator : Symbol(Generator, Decl(lib.es2015.generator.d.ts, --, --))
+
+  const v = yield 1;
+>v : Symbol(v, Decl(generatorUnionReturnTypeReceivedValue.ts, 1, 7))
+
+  v.toString();
+>v : Symbol(v, Decl(generatorUnionReturnTypeReceivedValue.ts, 1, 7))
+
+  const s: string = v; // error
+>s : Symbol(s, Decl(generatorUnionReturnTypeReceivedValue.ts, 3, 7))
+>v : Symbol(v, Decl(generatorUnionReturnTypeReceivedValue.ts, 1, 7))
+}
+
+declare const acceptsBoth: Iterable<number, void, string | number>;
+>acceptsBoth : Symbol(acceptsBoth, Decl(generatorUnionReturnTypeReceivedValue.ts, 6, 13))
+>Iterable : Symbol(Iterable, Decl(lib.es2015.iterable.d.ts, --, --))
+
+declare const acceptsString: Iterable<number, void, string>;
+>acceptsString : Symbol(acceptsString, Decl(generatorUnionReturnTypeReceivedValue.ts, 7, 13))
+>Iterable : Symbol(Iterable, Decl(lib.es2015.iterable.d.ts, --, --))
+
+function* g2(): Generator<number, void, string> | Generator<number, void, number> {
+>g2 : Symbol(g2, Decl(generatorUnionReturnTypeReceivedValue.ts, 7, 60))
+>Generator : Symbol(Generator, Decl(lib.es2015.generator.d.ts, --, --))
+>Generator : Symbol(Generator, Decl(lib.es2015.generator.d.ts, --, --))
+
+  yield* acceptsBoth;
+>acceptsBoth : Symbol(acceptsBoth, Decl(generatorUnionReturnTypeReceivedValue.ts, 6, 13))
+
+  yield* acceptsString; // error
+>acceptsString : Symbol(acceptsString, Decl(generatorUnionReturnTypeReceivedValue.ts, 7, 13))
+}
+
+async function* g3(): AsyncGenerator<number, void, string> | AsyncGenerator<number, void, number> {
+>g3 : Symbol(g3, Decl(generatorUnionReturnTypeReceivedValue.ts, 12, 1))
+>AsyncGenerator : Symbol(AsyncGenerator, Decl(lib.es2018.asyncgenerator.d.ts, --, --))
+>AsyncGenerator : Symbol(AsyncGenerator, Decl(lib.es2018.asyncgenerator.d.ts, --, --))
+
+  const v = yield 1;
+>v : Symbol(v, Decl(generatorUnionReturnTypeReceivedValue.ts, 15, 7))
+
+  v.toString();
+>v : Symbol(v, Decl(generatorUnionReturnTypeReceivedValue.ts, 15, 7))
+}
+
+declare const gen: Generator<number, void, string> | Generator<number, void, number>;
+>gen : Symbol(gen, Decl(generatorUnionReturnTypeReceivedValue.ts, 19, 13))
+>Generator : Symbol(Generator, Decl(lib.es2015.generator.d.ts, --, --))
+>Generator : Symbol(Generator, Decl(lib.es2015.generator.d.ts, --, --))
+
+gen.next("a"); // error
+>gen.next : Symbol(Generator.next, Decl(lib.es2015.generator.d.ts, --, --))
+>gen : Symbol(gen, Decl(generatorUnionReturnTypeReceivedValue.ts, 19, 13))
+>next : Symbol(Generator.next, Decl(lib.es2015.generator.d.ts, --, --))
+
+for (const x of gen) {} // error
+>x : Symbol(x, Decl(generatorUnionReturnTypeReceivedValue.ts, 21, 10))
+>gen : Symbol(gen, Decl(generatorUnionReturnTypeReceivedValue.ts, 19, 13))
+
+function* g4(): Iterator<number, void, string> | Iterator<number, void, number> {
+>g4 : Symbol(g4, Decl(generatorUnionReturnTypeReceivedValue.ts, 21, 23))
+>Iterator : Symbol(Iterator, Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2025.iterator.d.ts, --, --))
+>Iterator : Symbol(Iterator, Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2025.iterator.d.ts, --, --))
+
+  const v = yield 1;
+>v : Symbol(v, Decl(generatorUnionReturnTypeReceivedValue.ts, 24, 7))
+
+  v.toString();
+>v : Symbol(v, Decl(generatorUnionReturnTypeReceivedValue.ts, 24, 7))
+}
+

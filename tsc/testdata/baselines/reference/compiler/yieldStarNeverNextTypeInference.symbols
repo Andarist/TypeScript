@@ -1,0 +1,51 @@
+//// [tests/cases/compiler/yieldStarNeverNextTypeInference.ts] ////
+
+=== yieldStarNeverNextTypeInference.ts ===
+export function* g1(it: Iterable<number, void, never>) {
+>g1 : Symbol(g1, Decl(yieldStarNeverNextTypeInference.ts, 0, 0))
+>it : Symbol(it, Decl(yieldStarNeverNextTypeInference.ts, 0, 20))
+>Iterable : Symbol(Iterable, Decl(lib.es2015.iterable.d.ts, --, --))
+
+  yield* it;
+>it : Symbol(it, Decl(yieldStarNeverNextTypeInference.ts, 0, 20))
+}
+
+export function* g2(it: Iterable<number, void, string> | Iterable<number, void, number>) {
+>g2 : Symbol(g2, Decl(yieldStarNeverNextTypeInference.ts, 2, 1))
+>it : Symbol(it, Decl(yieldStarNeverNextTypeInference.ts, 4, 20))
+>Iterable : Symbol(Iterable, Decl(lib.es2015.iterable.d.ts, --, --))
+>Iterable : Symbol(Iterable, Decl(lib.es2015.iterable.d.ts, --, --))
+
+  yield* it;
+>it : Symbol(it, Decl(yieldStarNeverNextTypeInference.ts, 4, 20))
+}
+
+export async function* g3(it: AsyncIterable<number, void, never>) {
+>g3 : Symbol(g3, Decl(yieldStarNeverNextTypeInference.ts, 6, 1))
+>it : Symbol(it, Decl(yieldStarNeverNextTypeInference.ts, 8, 26))
+>AsyncIterable : Symbol(AsyncIterable, Decl(lib.es2018.asynciterable.d.ts, --, --))
+
+  yield* it;
+>it : Symbol(it, Decl(yieldStarNeverNextTypeInference.ts, 8, 26))
+}
+
+export function* g4(it: Iterable<number, void, never>): Generator<number, void, never> {
+>g4 : Symbol(g4, Decl(yieldStarNeverNextTypeInference.ts, 10, 1))
+>it : Symbol(it, Decl(yieldStarNeverNextTypeInference.ts, 12, 20))
+>Iterable : Symbol(Iterable, Decl(lib.es2015.iterable.d.ts, --, --))
+>Generator : Symbol(Generator, Decl(lib.es2015.generator.d.ts, --, --))
+
+  yield* it;
+>it : Symbol(it, Decl(yieldStarNeverNextTypeInference.ts, 12, 20))
+}
+
+export function* g5(it: Iterable<number, void, never>): Generator<number, void, string> {
+>g5 : Symbol(g5, Decl(yieldStarNeverNextTypeInference.ts, 14, 1))
+>it : Symbol(it, Decl(yieldStarNeverNextTypeInference.ts, 16, 20))
+>Iterable : Symbol(Iterable, Decl(lib.es2015.iterable.d.ts, --, --))
+>Generator : Symbol(Generator, Decl(lib.es2015.generator.d.ts, --, --))
+
+  yield* it; // error
+>it : Symbol(it, Decl(yieldStarNeverNextTypeInference.ts, 16, 20))
+}
+

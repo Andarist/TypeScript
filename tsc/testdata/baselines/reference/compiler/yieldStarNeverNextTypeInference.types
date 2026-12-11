@@ -1,0 +1,48 @@
+//// [tests/cases/compiler/yieldStarNeverNextTypeInference.ts] ////
+
+=== yieldStarNeverNextTypeInference.ts ===
+export function* g1(it: Iterable<number, void, never>) {
+>g1 : (it: Iterable<number, void, never>) => Generator<number, void, never>
+>it : Iterable<number, void, never>
+
+  yield* it;
+>yield* it : void
+>it : Iterable<number, void, never>
+}
+
+export function* g2(it: Iterable<number, void, string> | Iterable<number, void, number>) {
+>g2 : (it: Iterable<number, void, string> | Iterable<number, void, number>) => Generator<number, void, never>
+>it : Iterable<number, void, string> | Iterable<number, void, number>
+
+  yield* it;
+>yield* it : void
+>it : Iterable<number, void, string> | Iterable<number, void, number>
+}
+
+export async function* g3(it: AsyncIterable<number, void, never>) {
+>g3 : (it: AsyncIterable<number, void, never>) => AsyncGenerator<number, void, never>
+>it : AsyncIterable<number, void, never>
+
+  yield* it;
+>yield* it : void
+>it : AsyncIterable<number, void, never>
+}
+
+export function* g4(it: Iterable<number, void, never>): Generator<number, void, never> {
+>g4 : (it: Iterable<number, void, never>) => Generator<number, void, never>
+>it : Iterable<number, void, never>
+
+  yield* it;
+>yield* it : void
+>it : Iterable<number, void, never>
+}
+
+export function* g5(it: Iterable<number, void, never>): Generator<number, void, string> {
+>g5 : (it: Iterable<number, void, never>) => Generator<number, void, string>
+>it : Iterable<number, void, never>
+
+  yield* it; // error
+>yield* it : void
+>it : Iterable<number, void, never>
+}
+
