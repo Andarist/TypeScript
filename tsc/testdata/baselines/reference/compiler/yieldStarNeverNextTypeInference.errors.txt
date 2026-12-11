@@ -1,26 +1,17 @@
-yieldStarNeverNextTypeInference.ts(2,10): error TS2766: Cannot delegate iteration to value because the 'next' method of its iterator expects type 'never', but the containing generator will always send 'any'.
-yieldStarNeverNextTypeInference.ts(6,10): error TS2766: Cannot delegate iteration to value because the 'next' method of its iterator expects type 'never', but the containing generator will always send 'any'.
-yieldStarNeverNextTypeInference.ts(10,10): error TS2766: Cannot delegate iteration to value because the 'next' method of its iterator expects type 'never', but the containing generator will always send 'any'.
 yieldStarNeverNextTypeInference.ts(18,10): error TS2766: Cannot delegate iteration to value because the 'next' method of its iterator expects type 'never', but the containing generator will always send 'string'.
 
 
-==== yieldStarNeverNextTypeInference.ts (4 errors) ====
+==== yieldStarNeverNextTypeInference.ts (1 errors) ====
     export function* g1(it: Iterable<number, void, never>) {
       yield* it;
-             ~~
-!!! error TS2766: Cannot delegate iteration to value because the 'next' method of its iterator expects type 'never', but the containing generator will always send 'any'.
     }
     
     export function* g2(it: Iterable<number, void, string> | Iterable<number, void, number>) {
       yield* it;
-             ~~
-!!! error TS2766: Cannot delegate iteration to value because the 'next' method of its iterator expects type 'never', but the containing generator will always send 'any'.
     }
     
     export async function* g3(it: AsyncIterable<number, void, never>) {
       yield* it;
-             ~~
-!!! error TS2766: Cannot delegate iteration to value because the 'next' method of its iterator expects type 'never', but the containing generator will always send 'any'.
     }
     
     export function* g4(it: Iterable<number, void, never>): Generator<number, void, never> {

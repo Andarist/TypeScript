@@ -11287,7 +11287,9 @@ func (c *Checker) checkYieldExpression(node *ast.Node) *Type {
 		iterationTypes = c.getIterationTypesOfGeneratorFunctionReturnType(returnType, isAsync)
 	}
 	signatureYieldType := core.OrElse(iterationTypes.yieldType, c.anyType)
-	signatureNextType := core.OrElse(iterationTypes.nextType, c.anyType)
+	// Without a declared next type, the next type of the generator is inferred from its yield* operands, so
+	// there is nothing to check them against. silentNeverType is assignable to everything, including never.
+	signatureNextType := core.OrElse(iterationTypes.nextType, c.silentNeverType)
 	yieldedType := c.getYieldedTypeOfYieldExpression(node, yieldExpressionType, signatureNextType, isAsync)
 	if returnType != nil && yieldedType != nil {
 		c.checkTypeAssignableToAndOptionallyElaborate(yieldedType, signatureYieldType, core.OrElse(node.Expression(), node), node.Expression(), nil, nil)
@@ -21088,7 +21090,8 @@ func (c *Checker) checkAndAggregateYieldOperandTypes(fn *ast.Node, checkMode Che
 		if yieldExpr.Expression() != nil && c.isConstContext(yieldExpr.Expression()) {
 			yieldExprType = c.getRegularTypeOfLiteralType(yieldExprType)
 		}
-		if yieldedType := c.getYieldedTypeOfYieldExpression(yieldExpr, yieldExprType, c.anyType, isAsync); yieldedType != nil {
+		// The next type is being inferred from these operands, so there is nothing to check them against yet.
+		if yieldedType := c.getYieldedTypeOfYieldExpression(yieldExpr, yieldExprType, c.silentNeverType, isAsync); yieldedType != nil {
 			yieldTypes = core.AppendIfUnique(yieldTypes, yieldedType)
 		}
 		var nextType *Type
