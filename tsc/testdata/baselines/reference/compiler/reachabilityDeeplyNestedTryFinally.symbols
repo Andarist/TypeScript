@@ -1,0 +1,178 @@
+//// [tests/cases/compiler/reachabilityDeeplyNestedTryFinally.ts] ////
+
+=== reachabilityDeeplyNestedTryFinally.ts ===
+// Checking this should not take time exponential in the nesting depth.
+
+declare function cleanup(index: number): void;
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+>index : Symbol(index, Decl(reachabilityDeeplyNestedTryFinally.ts, 2, 25))
+
+function f(): number {
+>f : Symbol(f, Decl(reachabilityDeeplyNestedTryFinally.ts, 2, 46))
+
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+        cleanup(0);
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(1); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(2); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(3); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(4); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(5); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(6); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(7); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(8); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(9); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(10); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(11); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(12); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(13); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(14); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(15); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(16); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(17); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(18); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(19); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(20); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(21); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(22); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(23); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(24); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(25); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(26); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(27); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(28); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(29); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(30); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(31); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(32); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(33); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(34); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(35); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(36); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(37); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(38); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(39); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    } finally { cleanup(40); }
+>cleanup : Symbol(cleanup, Decl(reachabilityDeeplyNestedTryFinally.ts, 0, 0))
+
+    return 1;
+}
+

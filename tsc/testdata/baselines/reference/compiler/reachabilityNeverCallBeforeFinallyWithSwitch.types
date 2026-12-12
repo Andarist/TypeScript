@@ -1,0 +1,25 @@
+//// [tests/cases/compiler/reachabilityNeverCallBeforeFinallyWithSwitch.ts] ////
+
+=== reachabilityNeverCallBeforeFinallyWithSwitch.ts ===
+declare function fail(): never;
+>fail : () => never
+
+function f(): number {
+>f : () => number
+
+    try {
+        fail();
+>fail() : never
+>fail : () => never
+    }
+    finally {
+        let x = 0;
+>x : number
+>0 : 0
+
+        switch (x) {
+>x : number
+        }
+    }
+}
+

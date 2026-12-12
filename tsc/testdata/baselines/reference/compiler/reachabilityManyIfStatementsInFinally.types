@@ -1,0 +1,356 @@
+//// [tests/cases/compiler/reachabilityManyIfStatementsInFinally.ts] ////
+
+=== reachabilityManyIfStatementsInFinally.ts ===
+// Checking this used to take time exponential in the number of 'if' statements in the 'finally' block.
+
+declare const flags: boolean[];
+>flags : boolean[]
+
+declare function cleanup(index: number): void;
+>cleanup : (index: number) => void
+>index : number
+
+function f(kind: "a" | "b"): number {
+>f : (kind: "a" | "b") => number
+>kind : "a" | "b"
+
+    try {
+        switch (kind) {
+>kind : "a" | "b"
+
+            case "a":
+>"a" : "a"
+
+                return 1;
+>1 : 1
+
+            case "b":
+>"b" : "b"
+
+                return 2;
+>2 : 2
+        }
+    }
+    finally {
+        if (flags[0]) cleanup(0);
+>flags[0] : boolean
+>flags : boolean[]
+>0 : 0
+>cleanup(0) : void
+>cleanup : (index: number) => void
+>0 : 0
+
+        if (flags[1]) cleanup(1);
+>flags[1] : boolean
+>flags : boolean[]
+>1 : 1
+>cleanup(1) : void
+>cleanup : (index: number) => void
+>1 : 1
+
+        if (flags[2]) cleanup(2);
+>flags[2] : boolean
+>flags : boolean[]
+>2 : 2
+>cleanup(2) : void
+>cleanup : (index: number) => void
+>2 : 2
+
+        if (flags[3]) cleanup(3);
+>flags[3] : boolean
+>flags : boolean[]
+>3 : 3
+>cleanup(3) : void
+>cleanup : (index: number) => void
+>3 : 3
+
+        if (flags[4]) cleanup(4);
+>flags[4] : boolean
+>flags : boolean[]
+>4 : 4
+>cleanup(4) : void
+>cleanup : (index: number) => void
+>4 : 4
+
+        if (flags[5]) cleanup(5);
+>flags[5] : boolean
+>flags : boolean[]
+>5 : 5
+>cleanup(5) : void
+>cleanup : (index: number) => void
+>5 : 5
+
+        if (flags[6]) cleanup(6);
+>flags[6] : boolean
+>flags : boolean[]
+>6 : 6
+>cleanup(6) : void
+>cleanup : (index: number) => void
+>6 : 6
+
+        if (flags[7]) cleanup(7);
+>flags[7] : boolean
+>flags : boolean[]
+>7 : 7
+>cleanup(7) : void
+>cleanup : (index: number) => void
+>7 : 7
+
+        if (flags[8]) cleanup(8);
+>flags[8] : boolean
+>flags : boolean[]
+>8 : 8
+>cleanup(8) : void
+>cleanup : (index: number) => void
+>8 : 8
+
+        if (flags[9]) cleanup(9);
+>flags[9] : boolean
+>flags : boolean[]
+>9 : 9
+>cleanup(9) : void
+>cleanup : (index: number) => void
+>9 : 9
+
+        if (flags[10]) cleanup(10);
+>flags[10] : boolean
+>flags : boolean[]
+>10 : 10
+>cleanup(10) : void
+>cleanup : (index: number) => void
+>10 : 10
+
+        if (flags[11]) cleanup(11);
+>flags[11] : boolean
+>flags : boolean[]
+>11 : 11
+>cleanup(11) : void
+>cleanup : (index: number) => void
+>11 : 11
+
+        if (flags[12]) cleanup(12);
+>flags[12] : boolean
+>flags : boolean[]
+>12 : 12
+>cleanup(12) : void
+>cleanup : (index: number) => void
+>12 : 12
+
+        if (flags[13]) cleanup(13);
+>flags[13] : boolean
+>flags : boolean[]
+>13 : 13
+>cleanup(13) : void
+>cleanup : (index: number) => void
+>13 : 13
+
+        if (flags[14]) cleanup(14);
+>flags[14] : boolean
+>flags : boolean[]
+>14 : 14
+>cleanup(14) : void
+>cleanup : (index: number) => void
+>14 : 14
+
+        if (flags[15]) cleanup(15);
+>flags[15] : boolean
+>flags : boolean[]
+>15 : 15
+>cleanup(15) : void
+>cleanup : (index: number) => void
+>15 : 15
+
+        if (flags[16]) cleanup(16);
+>flags[16] : boolean
+>flags : boolean[]
+>16 : 16
+>cleanup(16) : void
+>cleanup : (index: number) => void
+>16 : 16
+
+        if (flags[17]) cleanup(17);
+>flags[17] : boolean
+>flags : boolean[]
+>17 : 17
+>cleanup(17) : void
+>cleanup : (index: number) => void
+>17 : 17
+
+        if (flags[18]) cleanup(18);
+>flags[18] : boolean
+>flags : boolean[]
+>18 : 18
+>cleanup(18) : void
+>cleanup : (index: number) => void
+>18 : 18
+
+        if (flags[19]) cleanup(19);
+>flags[19] : boolean
+>flags : boolean[]
+>19 : 19
+>cleanup(19) : void
+>cleanup : (index: number) => void
+>19 : 19
+
+        if (flags[20]) cleanup(20);
+>flags[20] : boolean
+>flags : boolean[]
+>20 : 20
+>cleanup(20) : void
+>cleanup : (index: number) => void
+>20 : 20
+
+        if (flags[21]) cleanup(21);
+>flags[21] : boolean
+>flags : boolean[]
+>21 : 21
+>cleanup(21) : void
+>cleanup : (index: number) => void
+>21 : 21
+
+        if (flags[22]) cleanup(22);
+>flags[22] : boolean
+>flags : boolean[]
+>22 : 22
+>cleanup(22) : void
+>cleanup : (index: number) => void
+>22 : 22
+
+        if (flags[23]) cleanup(23);
+>flags[23] : boolean
+>flags : boolean[]
+>23 : 23
+>cleanup(23) : void
+>cleanup : (index: number) => void
+>23 : 23
+
+        if (flags[24]) cleanup(24);
+>flags[24] : boolean
+>flags : boolean[]
+>24 : 24
+>cleanup(24) : void
+>cleanup : (index: number) => void
+>24 : 24
+
+        if (flags[25]) cleanup(25);
+>flags[25] : boolean
+>flags : boolean[]
+>25 : 25
+>cleanup(25) : void
+>cleanup : (index: number) => void
+>25 : 25
+
+        if (flags[26]) cleanup(26);
+>flags[26] : boolean
+>flags : boolean[]
+>26 : 26
+>cleanup(26) : void
+>cleanup : (index: number) => void
+>26 : 26
+
+        if (flags[27]) cleanup(27);
+>flags[27] : boolean
+>flags : boolean[]
+>27 : 27
+>cleanup(27) : void
+>cleanup : (index: number) => void
+>27 : 27
+
+        if (flags[28]) cleanup(28);
+>flags[28] : boolean
+>flags : boolean[]
+>28 : 28
+>cleanup(28) : void
+>cleanup : (index: number) => void
+>28 : 28
+
+        if (flags[29]) cleanup(29);
+>flags[29] : boolean
+>flags : boolean[]
+>29 : 29
+>cleanup(29) : void
+>cleanup : (index: number) => void
+>29 : 29
+
+        if (flags[30]) cleanup(30);
+>flags[30] : boolean
+>flags : boolean[]
+>30 : 30
+>cleanup(30) : void
+>cleanup : (index: number) => void
+>30 : 30
+
+        if (flags[31]) cleanup(31);
+>flags[31] : boolean
+>flags : boolean[]
+>31 : 31
+>cleanup(31) : void
+>cleanup : (index: number) => void
+>31 : 31
+
+        if (flags[32]) cleanup(32);
+>flags[32] : boolean
+>flags : boolean[]
+>32 : 32
+>cleanup(32) : void
+>cleanup : (index: number) => void
+>32 : 32
+
+        if (flags[33]) cleanup(33);
+>flags[33] : boolean
+>flags : boolean[]
+>33 : 33
+>cleanup(33) : void
+>cleanup : (index: number) => void
+>33 : 33
+
+        if (flags[34]) cleanup(34);
+>flags[34] : boolean
+>flags : boolean[]
+>34 : 34
+>cleanup(34) : void
+>cleanup : (index: number) => void
+>34 : 34
+
+        if (flags[35]) cleanup(35);
+>flags[35] : boolean
+>flags : boolean[]
+>35 : 35
+>cleanup(35) : void
+>cleanup : (index: number) => void
+>35 : 35
+
+        if (flags[36]) cleanup(36);
+>flags[36] : boolean
+>flags : boolean[]
+>36 : 36
+>cleanup(36) : void
+>cleanup : (index: number) => void
+>36 : 36
+
+        if (flags[37]) cleanup(37);
+>flags[37] : boolean
+>flags : boolean[]
+>37 : 37
+>cleanup(37) : void
+>cleanup : (index: number) => void
+>37 : 37
+
+        if (flags[38]) cleanup(38);
+>flags[38] : boolean
+>flags : boolean[]
+>38 : 38
+>cleanup(38) : void
+>cleanup : (index: number) => void
+>38 : 38
+
+        if (flags[39]) cleanup(39);
+>flags[39] : boolean
+>flags : boolean[]
+>39 : 39
+>cleanup(39) : void
+>cleanup : (index: number) => void
+>39 : 39
+    }
+}
+

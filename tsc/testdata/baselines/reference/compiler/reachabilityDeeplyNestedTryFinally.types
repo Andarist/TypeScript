@@ -1,0 +1,261 @@
+//// [tests/cases/compiler/reachabilityDeeplyNestedTryFinally.ts] ////
+
+=== reachabilityDeeplyNestedTryFinally.ts ===
+// Checking this should not take time exponential in the nesting depth.
+
+declare function cleanup(index: number): void;
+>cleanup : (index: number) => void
+>index : number
+
+function f(): number {
+>f : () => number
+
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+    try {
+        cleanup(0);
+>cleanup(0) : void
+>cleanup : (index: number) => void
+>0 : 0
+
+    } finally { cleanup(1); }
+>cleanup(1) : void
+>cleanup : (index: number) => void
+>1 : 1
+
+    } finally { cleanup(2); }
+>cleanup(2) : void
+>cleanup : (index: number) => void
+>2 : 2
+
+    } finally { cleanup(3); }
+>cleanup(3) : void
+>cleanup : (index: number) => void
+>3 : 3
+
+    } finally { cleanup(4); }
+>cleanup(4) : void
+>cleanup : (index: number) => void
+>4 : 4
+
+    } finally { cleanup(5); }
+>cleanup(5) : void
+>cleanup : (index: number) => void
+>5 : 5
+
+    } finally { cleanup(6); }
+>cleanup(6) : void
+>cleanup : (index: number) => void
+>6 : 6
+
+    } finally { cleanup(7); }
+>cleanup(7) : void
+>cleanup : (index: number) => void
+>7 : 7
+
+    } finally { cleanup(8); }
+>cleanup(8) : void
+>cleanup : (index: number) => void
+>8 : 8
+
+    } finally { cleanup(9); }
+>cleanup(9) : void
+>cleanup : (index: number) => void
+>9 : 9
+
+    } finally { cleanup(10); }
+>cleanup(10) : void
+>cleanup : (index: number) => void
+>10 : 10
+
+    } finally { cleanup(11); }
+>cleanup(11) : void
+>cleanup : (index: number) => void
+>11 : 11
+
+    } finally { cleanup(12); }
+>cleanup(12) : void
+>cleanup : (index: number) => void
+>12 : 12
+
+    } finally { cleanup(13); }
+>cleanup(13) : void
+>cleanup : (index: number) => void
+>13 : 13
+
+    } finally { cleanup(14); }
+>cleanup(14) : void
+>cleanup : (index: number) => void
+>14 : 14
+
+    } finally { cleanup(15); }
+>cleanup(15) : void
+>cleanup : (index: number) => void
+>15 : 15
+
+    } finally { cleanup(16); }
+>cleanup(16) : void
+>cleanup : (index: number) => void
+>16 : 16
+
+    } finally { cleanup(17); }
+>cleanup(17) : void
+>cleanup : (index: number) => void
+>17 : 17
+
+    } finally { cleanup(18); }
+>cleanup(18) : void
+>cleanup : (index: number) => void
+>18 : 18
+
+    } finally { cleanup(19); }
+>cleanup(19) : void
+>cleanup : (index: number) => void
+>19 : 19
+
+    } finally { cleanup(20); }
+>cleanup(20) : void
+>cleanup : (index: number) => void
+>20 : 20
+
+    } finally { cleanup(21); }
+>cleanup(21) : void
+>cleanup : (index: number) => void
+>21 : 21
+
+    } finally { cleanup(22); }
+>cleanup(22) : void
+>cleanup : (index: number) => void
+>22 : 22
+
+    } finally { cleanup(23); }
+>cleanup(23) : void
+>cleanup : (index: number) => void
+>23 : 23
+
+    } finally { cleanup(24); }
+>cleanup(24) : void
+>cleanup : (index: number) => void
+>24 : 24
+
+    } finally { cleanup(25); }
+>cleanup(25) : void
+>cleanup : (index: number) => void
+>25 : 25
+
+    } finally { cleanup(26); }
+>cleanup(26) : void
+>cleanup : (index: number) => void
+>26 : 26
+
+    } finally { cleanup(27); }
+>cleanup(27) : void
+>cleanup : (index: number) => void
+>27 : 27
+
+    } finally { cleanup(28); }
+>cleanup(28) : void
+>cleanup : (index: number) => void
+>28 : 28
+
+    } finally { cleanup(29); }
+>cleanup(29) : void
+>cleanup : (index: number) => void
+>29 : 29
+
+    } finally { cleanup(30); }
+>cleanup(30) : void
+>cleanup : (index: number) => void
+>30 : 30
+
+    } finally { cleanup(31); }
+>cleanup(31) : void
+>cleanup : (index: number) => void
+>31 : 31
+
+    } finally { cleanup(32); }
+>cleanup(32) : void
+>cleanup : (index: number) => void
+>32 : 32
+
+    } finally { cleanup(33); }
+>cleanup(33) : void
+>cleanup : (index: number) => void
+>33 : 33
+
+    } finally { cleanup(34); }
+>cleanup(34) : void
+>cleanup : (index: number) => void
+>34 : 34
+
+    } finally { cleanup(35); }
+>cleanup(35) : void
+>cleanup : (index: number) => void
+>35 : 35
+
+    } finally { cleanup(36); }
+>cleanup(36) : void
+>cleanup : (index: number) => void
+>36 : 36
+
+    } finally { cleanup(37); }
+>cleanup(37) : void
+>cleanup : (index: number) => void
+>37 : 37
+
+    } finally { cleanup(38); }
+>cleanup(38) : void
+>cleanup : (index: number) => void
+>38 : 38
+
+    } finally { cleanup(39); }
+>cleanup(39) : void
+>cleanup : (index: number) => void
+>39 : 39
+
+    } finally { cleanup(40); }
+>cleanup(40) : void
+>cleanup : (index: number) => void
+>40 : 40
+
+    return 1;
+>1 : 1
+}
+

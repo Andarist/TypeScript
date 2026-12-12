@@ -2529,26 +2529,26 @@ func (c *Checker) getFlowTypeInStaticBlocks(symbol *ast.Symbol, staticBlocks []*
 }
 
 func (c *Checker) isReachableFlowNode(flow *ast.FlowNode) bool {
-	f := c.getFlowState()
-	result := c.isReachableFlowNodeWorker(f, flow, false /*noCacheCheck*/)
-	c.putFlowState(f)
+	result := c.isReachableFlowNodeWorker(flow, false /*noCacheCheck*/)
 	c.lastFlowNode = flow
 	c.lastFlowNodeReachable = result
 	return result
 }
 
-func (c *Checker) isReachableFlowNodeWorker(f *FlowState, flow *ast.FlowNode, noCacheCheck bool) bool {
+func (c *Checker) isReachableFlowNodeWorker(flow *ast.FlowNode, noCacheCheck bool) bool {
 	for {
 		if flow == c.lastFlowNode {
 			return c.lastFlowNodeReachable
 		}
 		flags := flow.Flags
-		if flags&ast.FlowFlagsShared != 0 {
-			if !noCacheCheck && len(f.reduceLabels) == 0 {
+		// Nested try statements reach a reduce label both through the enclosing finally block and through the reduced
+		// antecedents of that block, so reduce labels are cached even when they aren't shared.
+		if flags&(ast.FlowFlagsShared|ast.FlowFlagsReduceLabel) != 0 {
+			if !noCacheCheck {
 				if reachable, ok := c.flowNodeReachable[flow]; ok {
 					return reachable
 				}
-				reachable := c.isReachableFlowNodeWorker(f, flow, true /*noCacheCheck*/)
+				reachable := c.isReachableFlowNodeWorker(flow, true /*noCacheCheck*/)
 				c.flowNodeReachable[flow] = reachable
 				return reachable
 			}
@@ -2571,12 +2571,7 @@ func (c *Checker) isReachableFlowNodeWorker(f *FlowState, flow *ast.FlowNode, no
 			flow = flow.Antecedent
 		case flags&ast.FlowFlagsBranchLabel != 0:
 			// A branching point is reachable if any branch is reachable.
-			for list := getBranchLabelAntecedents(flow, f.reduceLabels); list != nil; list = list.Next {
-				if c.isReachableFlowNodeWorker(f, list.Flow, false /*noCacheCheck*/) {
-					return true
-				}
-			}
-			return false
+			return c.hasReachableFlowNode(flow.Antecedents)
 		case flags&ast.FlowFlagsLoopLabel != 0:
 			if flow.Antecedents == nil {
 				return false
@@ -2592,16 +2587,24 @@ func (c *Checker) isReachableFlowNodeWorker(f *FlowState, flow *ast.FlowNode, no
 			}
 			flow = flow.Antecedent
 		case flags&ast.FlowFlagsReduceLabel != 0:
-			// Cache is unreliable once we start adjusting labels
-			c.lastFlowNode = nil
-			f.reduceLabels = append(f.reduceLabels, flow.Node.AsFlowReduceLabelData())
-			result := c.isReachableFlowNodeWorker(f, flow.Antecedent, false /*noCacheCheck*/)
-			f.reduceLabels = f.reduceLabels[:len(f.reduceLabels)-1]
-			return result
+			// A finally block can only be entered through its label, and the reduced antecedents are a subset of the
+			// antecedents of that label. So, control flows from them past the block if at least one of them is reachable
+			// and the end of the block is reachable. This doesn't depend on any other reduce label, so it can be cached.
+			return c.isReachableFlowNodeWorker(flow.Antecedent, false /*noCacheCheck*/) &&
+				c.hasReachableFlowNode(flow.Node.AsFlowReduceLabelData().Antecedents)
 		default:
 			return flags&ast.FlowFlagsUnreachable == 0
 		}
 	}
+}
+
+func (c *Checker) hasReachableFlowNode(list *ast.FlowList) bool {
+	for ; list != nil; list = list.Next {
+		if c.isReachableFlowNodeWorker(list.Flow, false /*noCacheCheck*/) {
+			return true
+		}
+	}
+	return false
 }
 
 func (c *Checker) isFalseExpression(expr *ast.Node) bool {
