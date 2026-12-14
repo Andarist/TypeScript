@@ -1,0 +1,74 @@
+superCallInTryFinally.ts(15,13): error TS17009: 'super' must be called before accessing 'this' in the constructor of a derived class.
+superCallInTryFinally.ts(17,9): error TS17009: 'super' must be called before accessing 'this' in the constructor of a derived class.
+superCallInTryFinally.ts(54,13): error TS17009: 'super' must be called before accessing 'this' in the constructor of a derived class.
+superCallInTryFinally.ts(56,9): error TS17009: 'super' must be called before accessing 'this' in the constructor of a derived class.
+
+
+==== superCallInTryFinally.ts (4 errors) ====
+    declare const condition: boolean;
+    declare function cleanup(): void;
+    
+    class Base {
+        p = 1;
+    }
+    
+    class A extends Base {
+        constructor() {
+            try {
+                super();
+            }
+            finally {
+                if (condition) cleanup();
+                this.p; // error
+                ~~~~
+!!! error TS17009: 'super' must be called before accessing 'this' in the constructor of a derived class.
+            }
+            this.p; // ok
+            ~~~~
+!!! error TS17009: 'super' must be called before accessing 'this' in the constructor of a derived class.
+        }
+    }
+    
+    class B extends Base {
+        constructor() {
+            try {
+                super();
+            }
+            finally {
+                if (condition) cleanup();
+            }
+            this.p; // ok
+        }
+    }
+    
+    class C extends Base {
+        constructor() {
+            try {
+                cleanup();
+            }
+            finally {
+                if (condition) cleanup();
+                super();
+                this.p; // ok
+            }
+            this.p; // ok
+        }
+    }
+    
+    class D extends Base {
+        constructor() {
+            try {
+                if (condition) super();
+            }
+            finally {
+                if (condition) cleanup();
+                this.p; // error
+                ~~~~
+!!! error TS17009: 'super' must be called before accessing 'this' in the constructor of a derived class.
+            }
+            this.p; // error
+            ~~~~
+!!! error TS17009: 'super' must be called before accessing 'this' in the constructor of a derived class.
+        }
+    }
+    

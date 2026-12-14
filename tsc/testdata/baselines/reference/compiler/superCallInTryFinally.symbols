@@ -1,0 +1,119 @@
+//// [tests/cases/compiler/superCallInTryFinally.ts] ////
+
+=== superCallInTryFinally.ts ===
+declare const condition: boolean;
+>condition : Symbol(condition, Decl(superCallInTryFinally.ts, 0, 13))
+
+declare function cleanup(): void;
+>cleanup : Symbol(cleanup, Decl(superCallInTryFinally.ts, 0, 33))
+
+class Base {
+>Base : Symbol(Base, Decl(superCallInTryFinally.ts, 1, 33))
+
+    p = 1;
+>p : Symbol(Base.p, Decl(superCallInTryFinally.ts, 3, 12))
+}
+
+class A extends Base {
+>A : Symbol(A, Decl(superCallInTryFinally.ts, 5, 1))
+>Base : Symbol(Base, Decl(superCallInTryFinally.ts, 1, 33))
+
+    constructor() {
+        try {
+            super();
+>super : Symbol(Base, Decl(superCallInTryFinally.ts, 1, 33))
+        }
+        finally {
+            if (condition) cleanup();
+>condition : Symbol(condition, Decl(superCallInTryFinally.ts, 0, 13))
+>cleanup : Symbol(cleanup, Decl(superCallInTryFinally.ts, 0, 33))
+
+            this.p; // error
+>this.p : Symbol(Base.p, Decl(superCallInTryFinally.ts, 3, 12))
+>this : Symbol(A, Decl(superCallInTryFinally.ts, 5, 1))
+>p : Symbol(Base.p, Decl(superCallInTryFinally.ts, 3, 12))
+        }
+        this.p; // ok
+>this.p : Symbol(Base.p, Decl(superCallInTryFinally.ts, 3, 12))
+>this : Symbol(A, Decl(superCallInTryFinally.ts, 5, 1))
+>p : Symbol(Base.p, Decl(superCallInTryFinally.ts, 3, 12))
+    }
+}
+
+class B extends Base {
+>B : Symbol(B, Decl(superCallInTryFinally.ts, 18, 1))
+>Base : Symbol(Base, Decl(superCallInTryFinally.ts, 1, 33))
+
+    constructor() {
+        try {
+            super();
+>super : Symbol(Base, Decl(superCallInTryFinally.ts, 1, 33))
+        }
+        finally {
+            if (condition) cleanup();
+>condition : Symbol(condition, Decl(superCallInTryFinally.ts, 0, 13))
+>cleanup : Symbol(cleanup, Decl(superCallInTryFinally.ts, 0, 33))
+        }
+        this.p; // ok
+>this.p : Symbol(Base.p, Decl(superCallInTryFinally.ts, 3, 12))
+>this : Symbol(B, Decl(superCallInTryFinally.ts, 18, 1))
+>p : Symbol(Base.p, Decl(superCallInTryFinally.ts, 3, 12))
+    }
+}
+
+class C extends Base {
+>C : Symbol(C, Decl(superCallInTryFinally.ts, 30, 1))
+>Base : Symbol(Base, Decl(superCallInTryFinally.ts, 1, 33))
+
+    constructor() {
+        try {
+            cleanup();
+>cleanup : Symbol(cleanup, Decl(superCallInTryFinally.ts, 0, 33))
+        }
+        finally {
+            if (condition) cleanup();
+>condition : Symbol(condition, Decl(superCallInTryFinally.ts, 0, 13))
+>cleanup : Symbol(cleanup, Decl(superCallInTryFinally.ts, 0, 33))
+
+            super();
+>super : Symbol(Base, Decl(superCallInTryFinally.ts, 1, 33))
+
+            this.p; // ok
+>this.p : Symbol(Base.p, Decl(superCallInTryFinally.ts, 3, 12))
+>this : Symbol(C, Decl(superCallInTryFinally.ts, 30, 1))
+>p : Symbol(Base.p, Decl(superCallInTryFinally.ts, 3, 12))
+        }
+        this.p; // ok
+>this.p : Symbol(Base.p, Decl(superCallInTryFinally.ts, 3, 12))
+>this : Symbol(C, Decl(superCallInTryFinally.ts, 30, 1))
+>p : Symbol(Base.p, Decl(superCallInTryFinally.ts, 3, 12))
+    }
+}
+
+class D extends Base {
+>D : Symbol(D, Decl(superCallInTryFinally.ts, 44, 1))
+>Base : Symbol(Base, Decl(superCallInTryFinally.ts, 1, 33))
+
+    constructor() {
+        try {
+            if (condition) super();
+>condition : Symbol(condition, Decl(superCallInTryFinally.ts, 0, 13))
+>super : Symbol(Base, Decl(superCallInTryFinally.ts, 1, 33))
+        }
+        finally {
+            if (condition) cleanup();
+>condition : Symbol(condition, Decl(superCallInTryFinally.ts, 0, 13))
+>cleanup : Symbol(cleanup, Decl(superCallInTryFinally.ts, 0, 33))
+
+            this.p; // error
+>this.p : Symbol(Base.p, Decl(superCallInTryFinally.ts, 3, 12))
+>this : Symbol(D, Decl(superCallInTryFinally.ts, 44, 1))
+>p : Symbol(Base.p, Decl(superCallInTryFinally.ts, 3, 12))
+        }
+        this.p; // error
+>this.p : Symbol(Base.p, Decl(superCallInTryFinally.ts, 3, 12))
+>this : Symbol(D, Decl(superCallInTryFinally.ts, 44, 1))
+>p : Symbol(Base.p, Decl(superCallInTryFinally.ts, 3, 12))
+    }
+}
+

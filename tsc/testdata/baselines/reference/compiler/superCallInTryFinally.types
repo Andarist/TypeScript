@@ -1,0 +1,129 @@
+//// [tests/cases/compiler/superCallInTryFinally.ts] ////
+
+=== superCallInTryFinally.ts ===
+declare const condition: boolean;
+>condition : boolean
+
+declare function cleanup(): void;
+>cleanup : () => void
+
+class Base {
+>Base : Base
+
+    p = 1;
+>p : number
+>1 : 1
+}
+
+class A extends Base {
+>A : A
+>Base : Base
+
+    constructor() {
+        try {
+            super();
+>super() : void
+>super : typeof Base
+        }
+        finally {
+            if (condition) cleanup();
+>condition : boolean
+>cleanup() : void
+>cleanup : () => void
+
+            this.p; // error
+>this.p : number
+>this : this
+>p : number
+        }
+        this.p; // ok
+>this.p : number
+>this : this
+>p : number
+    }
+}
+
+class B extends Base {
+>B : B
+>Base : Base
+
+    constructor() {
+        try {
+            super();
+>super() : void
+>super : typeof Base
+        }
+        finally {
+            if (condition) cleanup();
+>condition : boolean
+>cleanup() : void
+>cleanup : () => void
+        }
+        this.p; // ok
+>this.p : number
+>this : this
+>p : number
+    }
+}
+
+class C extends Base {
+>C : C
+>Base : Base
+
+    constructor() {
+        try {
+            cleanup();
+>cleanup() : void
+>cleanup : () => void
+        }
+        finally {
+            if (condition) cleanup();
+>condition : boolean
+>cleanup() : void
+>cleanup : () => void
+
+            super();
+>super() : void
+>super : typeof Base
+
+            this.p; // ok
+>this.p : number
+>this : this
+>p : number
+        }
+        this.p; // ok
+>this.p : number
+>this : this
+>p : number
+    }
+}
+
+class D extends Base {
+>D : D
+>Base : Base
+
+    constructor() {
+        try {
+            if (condition) super();
+>condition : boolean
+>super() : void
+>super : typeof Base
+        }
+        finally {
+            if (condition) cleanup();
+>condition : boolean
+>cleanup() : void
+>cleanup : () => void
+
+            this.p; // error
+>this.p : number
+>this : this
+>p : number
+        }
+        this.p; // error
+>this.p : number
+>this : this
+>p : number
+    }
+}
+
