@@ -2623,21 +2623,15 @@ func (c *Checker) isFalseExpression(expr *ast.Node) bool {
 // Return true if the given flow node is preceded by a 'super(...)' call in every possible code path
 // leading to the node.
 func (c *Checker) isPostSuperFlowNode(flow *ast.FlowNode, noCacheCheck bool) bool {
-	f := c.getFlowState()
-	result := c.isPostSuperFlowNodeWorker(f, flow, noCacheCheck)
-	c.putFlowState(f)
-	return result
-}
-
-func (c *Checker) isPostSuperFlowNodeWorker(f *FlowState, flow *ast.FlowNode, noCacheCheck bool) bool {
 	for {
 		flags := flow.Flags
-		if flags&ast.FlowFlagsShared != 0 {
+		// Reduce labels are cached for the same reason as in isReachableFlowNodeWorker.
+		if flags&(ast.FlowFlagsShared|ast.FlowFlagsReduceLabel) != 0 {
 			if !noCacheCheck {
 				if postSuper, ok := c.flowNodePostSuper[flow]; ok {
 					return postSuper
 				}
-				postSuper := c.isPostSuperFlowNodeWorker(f, flow, true /*noCacheCheck*/)
+				postSuper := c.isPostSuperFlowNode(flow, true /*noCacheCheck*/)
 				c.flowNodePostSuper[flow] = postSuper
 				return postSuper
 			}
@@ -2652,25 +2646,31 @@ func (c *Checker) isPostSuperFlowNodeWorker(f *FlowState, flow *ast.FlowNode, no
 			}
 			flow = flow.Antecedent
 		case flags&ast.FlowFlagsBranchLabel != 0:
-			for list := getBranchLabelAntecedents(flow, f.reduceLabels); list != nil; list = list.Next {
-				if !c.isPostSuperFlowNodeWorker(f, list.Flow, false /*noCacheCheck*/) {
-					return false
-				}
-			}
-			return true
+			// A branching point is post-super if every branch is post-super.
+			return c.isEveryFlowNodePostSuper(flow.Antecedents)
 		case flags&ast.FlowFlagsLoopLabel != 0:
 			// A loop is post-super if the control flow path that leads to the top is post-super.
 			flow = flow.Antecedents.Flow
 		case flags&ast.FlowFlagsReduceLabel != 0:
-			f.reduceLabels = append(f.reduceLabels, flow.Node.AsFlowReduceLabelData())
-			result := c.isPostSuperFlowNodeWorker(f, flow.Antecedent, false /*noCacheCheck*/)
-			f.reduceLabels = f.reduceLabels[:len(f.reduceLabels)-1]
-			return result
+			// A finally block can only be entered through its label, and the reduced antecedents are a subset of the
+			// antecedents of that label. So, control flows from them past the block are post-super if the end of the
+			// block is post-super or if all of them are.
+			return c.isPostSuperFlowNode(flow.Antecedent, false /*noCacheCheck*/) ||
+				c.isEveryFlowNodePostSuper(flow.Node.AsFlowReduceLabelData().Antecedents)
 		default:
 			// Unreachable nodes are considered post-super to silence errors
 			return flags&ast.FlowFlagsUnreachable != 0
 		}
 	}
+}
+
+func (c *Checker) isEveryFlowNodePostSuper(list *ast.FlowList) bool {
+	for ; list != nil; list = list.Next {
+		if !c.isPostSuperFlowNode(list.Flow, false /*noCacheCheck*/) {
+			return false
+		}
+	}
+	return true
 }
 
 // Check if a parameter, catch variable, or mutable local variable is definitely assigned anywhere

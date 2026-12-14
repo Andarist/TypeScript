@@ -1,10 +1,9 @@
 superCallInTryFinally.ts(15,13): error TS17009: 'super' must be called before accessing 'this' in the constructor of a derived class.
-superCallInTryFinally.ts(17,9): error TS17009: 'super' must be called before accessing 'this' in the constructor of a derived class.
 superCallInTryFinally.ts(54,13): error TS17009: 'super' must be called before accessing 'this' in the constructor of a derived class.
 superCallInTryFinally.ts(56,9): error TS17009: 'super' must be called before accessing 'this' in the constructor of a derived class.
 
 
-==== superCallInTryFinally.ts (4 errors) ====
+==== superCallInTryFinally.ts (3 errors) ====
     declare const condition: boolean;
     declare function cleanup(): void;
     
@@ -24,8 +23,6 @@ superCallInTryFinally.ts(56,9): error TS17009: 'super' must be called before acc
 !!! error TS17009: 'super' must be called before accessing 'this' in the constructor of a derived class.
             }
             this.p; // ok
-            ~~~~
-!!! error TS17009: 'super' must be called before accessing 'this' in the constructor of a derived class.
         }
     }
     
